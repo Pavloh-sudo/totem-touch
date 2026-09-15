@@ -62,6 +62,10 @@
     <span aria-hidden="true"></span>
   </div>
   <script>
+    document.addEventListener('contextmenu', function (event) {
+      event.preventDefault();
+    }, true);
+
     window.addEventListener('flutter-first-frame', function () {
       const splash = document.getElementById('gpa-splash');
       if (!splash) return;
