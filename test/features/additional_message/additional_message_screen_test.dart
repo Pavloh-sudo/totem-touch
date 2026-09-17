@@ -106,4 +106,40 @@ void main() {
     expect(completed?.additionalMessage, isEmpty);
     expect(repository.submissions, hasLength(1));
   });
+
+  testWidgets('acepta teclado físico y mantiene visible el teclado táctil', (
+    tester,
+  ) async {
+    final repository = MemoryInterestSubmissionRepository();
+    RegistrationSession? completed;
+    await pumpScreen(
+      tester,
+      repository: repository,
+      onCompleted: (session) async => completed = session,
+    );
+
+    final field = find.descendant(
+      of: find.byKey(const ValueKey('additional-message-field')),
+      matching: find.byType(TextField),
+    );
+    await tester.tap(field);
+    await tester.pump(AppMotion.keyboardShow);
+    await tester.enterText(field, 'Comentario desde teclado físico 2026');
+    await tester.pump();
+
+    expect(find.text('Comentario desde teclado físico 2026'), findsOneWidget);
+    expect(find.text('123'), findsOneWidget);
+
+    await tester.tap(find.text('Finalizar'));
+    await tester.pump(AppMotion.keyboardHide + AppMotion.interestSaving);
+    expect(
+      completed?.additionalMessage,
+      'Comentario desde teclado físico 2026',
+    );
+    expect(
+      repository.submissions.single.additionalMessage,
+      completed?.additionalMessage,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/layout/kiosk_layout.dart';
 import '../../domain/interest_node.dart';
 import 'interest_option_card.dart';
 
@@ -87,11 +88,46 @@ class InterestOptionsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final layout = KioskLayoutScope.of(context);
     final metrics = InterestGridMetrics.resolve(nodes.length);
     final rows = metrics.rowsFor(nodes.length);
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        if (layout.isCompact) {
+          final columns = constraints.maxWidth < 350
+              ? 1
+              : constraints.maxWidth >= 600
+              ? 3
+              : 2;
+          return GridView.builder(
+            key: const ValueKey('compact-interest-grid'),
+            padding: const EdgeInsets.only(bottom: 4),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              mainAxisExtent: columns == 1 ? 148 : 156,
+            ),
+            itemCount: nodes.length,
+            itemBuilder: (context, index) {
+              final node = nodes[index];
+              return InterestOptionCard(
+                key: ValueKey('interest-option-${node.id}'),
+                node: node,
+                entryIndex: index,
+                selected: selectedNodeIds.contains(node.id),
+                dimmed: activeNode != null && activeNode != node,
+                compact: true,
+                showSuccess: showSuccess && activeNode == node,
+                onPressed: enabled && activeNode == null
+                    ? () => onSelected(node)
+                    : null,
+              );
+            },
+          );
+        }
+
         final cardWidth =
             (constraints.maxWidth - ((metrics.columns - 1) * metrics.spacing)) /
             metrics.columns;

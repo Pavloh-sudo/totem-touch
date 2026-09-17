@@ -57,6 +57,32 @@ void main() {
       throwsA(isA<RegistrationApiException>()),
     );
   });
+
+  test('elimina por ID sin pedir una clave adicional', () async {
+    late http.Request captured;
+    final client = MockClient((request) async {
+      captured = request;
+      return http.Response(
+        jsonEncode({'ok': true, 'deleted': true}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final api = RegistrationApiClient(
+      baseUri: Uri.parse('https://gpa.example/kiosco_gpa/api/'),
+      client: client,
+    );
+    addTearDown(api.close);
+
+    await api.deleteRecord('GPA-20260827-PRUEBA');
+
+    expect(
+      captured.url,
+      Uri.parse('https://gpa.example/kiosco_gpa/api/eliminar.php'),
+    );
+    expect(captured.headers.containsKey('X-GPA-Admin-Key'), isFalse);
+    expect(jsonDecode(captured.body), {'sessionId': 'GPA-20260827-PRUEBA'});
+  });
 }
 
 RegistrationSession _session() {

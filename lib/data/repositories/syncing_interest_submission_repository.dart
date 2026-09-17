@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../models/kiosk_identity.dart';
 import '../models/registration_session.dart';
 import '../models/stored_registration.dart';
 import '../remote/registration_api_client.dart';
@@ -29,6 +30,7 @@ class SyncingInterestSubmissionRepository
 
   Timer? _timer;
   Future<void>? _syncInFlight;
+  final Set<String> _deletingIds = {};
   bool _disposed = false;
 
   @override
@@ -37,6 +39,14 @@ class SyncingInterestSubmissionRepository
     if (_disposed) return;
     _timer ??= Timer.periodic(syncInterval, (_) => unawaited(synchronize()));
     unawaited(synchronize());
+  }
+
+  @override
+  Future<KioskIdentity?> getKioskIdentity() => _local.getKioskIdentity();
+
+  @override
+  Future<void> saveKioskIdentity(KioskIdentity identity) {
+    return _local.saveKioskIdentity(identity);
   }
 
   @override
@@ -64,6 +74,7 @@ class SyncingInterestSubmissionRepository
     final pending = await _local.getPending();
     for (final record in pending) {
       if (_disposed) return;
+      if (_deletingIds.contains(record.session.sessionId)) continue;
       try {
         await _remote.submit(record.session);
         await _local.markSynced(record.session.sessionId);
@@ -76,6 +87,35 @@ class SyncingInterestSubmissionRepository
 
   @override
   Future<List<StoredRegistration>> getAll() => _local.getAll();
+
+  @override
+  Future<RegistrationDeletionResult> deleteRecord(String sessionId) async {
+    _deletingIds.add(sessionId);
+    var deletedFromServer = false;
+    try {
+      final currentSync = _syncInFlight;
+      if (currentSync != null) await currentSync;
+      try {
+        final serverAvailable = await _remote.isAvailable().timeout(
+          const Duration(seconds: 2),
+          onTimeout: () => false,
+        );
+        if (serverAvailable) {
+          await _remote.deleteRecord(sessionId);
+          deletedFromServer = true;
+        }
+      } on Object {
+        // El borrado local debe continuar aunque la API no esté disponible.
+      }
+      await _local.deleteRecord(sessionId);
+      return RegistrationDeletionResult(
+        deletedLocally: true,
+        deletedFromServer: deletedFromServer,
+      );
+    } finally {
+      _deletingIds.remove(sessionId);
+    }
+  }
 
   @override
   Future<RegistrationStorageSummary> getSummary() => _local.getSummary();

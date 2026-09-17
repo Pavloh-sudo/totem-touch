@@ -8,6 +8,8 @@ import '../models/registration_session.dart';
 abstract interface class RegistrationRemoteGateway {
   Future<void> submit(RegistrationSession session);
 
+  Future<void> deleteRecord(String sessionId);
+
   Future<bool> isAvailable();
 
   void close();
@@ -53,6 +55,28 @@ class RegistrationApiClient implements RegistrationRemoteGateway {
         payload['stored'] != true) {
       throw RegistrationApiException(
         payload['message'] as String? ?? 'El servidor rechazó el registro.',
+        statusCode: response.statusCode,
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteRecord(String sessionId) async {
+    final response = await _client
+        .post(
+          _baseUri.resolve('eliminar.php'),
+          headers: const {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json; charset=utf-8',
+          },
+          body: jsonEncode({'sessionId': sessionId}),
+        )
+        .timeout(requestTimeout);
+    final payload = _decodeResponse(response);
+    if (response.statusCode != 200 || payload['ok'] != true) {
+      throw RegistrationApiException(
+        payload['message'] as String? ??
+            'El servidor no pudo eliminar el registro.',
         statusCode: response.statusCode,
       );
     }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/animations/app_motion.dart';
 import '../../../core/audio/sound_effect.dart';
+import '../../../core/layout/kiosk_layout.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/buttons/gpa_buttons.dart';
 import '../../../shared/mascot/gp_mascot.dart';
@@ -86,6 +87,130 @@ class _AttractPageState extends State<AttractPage> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final layout = KioskLayoutScope.of(context);
+
+    if (layout.isCompact) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          if (layout.isCompactLandscape) {
+            return Row(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.gpaCrimson,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Text(
+                          'Tu siguiente idea puede empezar aquí.',
+                          style: textTheme.displayLarge?.copyWith(fontSize: 27),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Conoce nuestras soluciones, oportunidades y áreas de '
+                          'especialización. Cuéntanos qué te interesa y conectemos '
+                          'contigo.',
+                          style: textTheme.bodyLarge?.copyWith(fontSize: 13),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: GpaPrimaryButton(
+                            label: 'Quiero conocer más',
+                            icon: Icons.arrow_forward_rounded,
+                            trailingIcon: true,
+                            height: 54,
+                            sound: SoundEffect.selection,
+                            onPressed: _started ? null : _start,
+                            unlockSound: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 28),
+                SizedBox(
+                  width: 205,
+                  child: Center(
+                    child: GpMascot(
+                      state: _mascotState,
+                      size: 205,
+                      alignment: Alignment.bottomCenter,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
+
+          final mascotSize = constraints.maxHeight < 650 ? 170.0 : 210.0;
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 58,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: AppColors.gpaCrimson,
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Tu siguiente idea puede empezar aquí.',
+                    style: textTheme.displayLarge?.copyWith(fontSize: 34),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'Conoce nuestras soluciones, oportunidades y áreas de '
+                    'especialización. Cuéntanos qué te interesa y conectemos '
+                    'contigo.',
+                    style: textTheme.bodyLarge?.copyWith(fontSize: 16),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: GpaPrimaryButton(
+                      label: 'Quiero conocer más',
+                      icon: Icons.arrow_forward_rounded,
+                      trailingIcon: true,
+                      height: 64,
+                      sound: SoundEffect.selection,
+                      onPressed: _started ? null : _start,
+                      unlockSound: true,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Center(
+                    child: GpMascot(
+                      state: _mascotState,
+                      size: mascotSize,
+                      alignment: Alignment.bottomCenter,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    final mascotSize = layout.isWide ? 370.0 : 310.0;
 
     return Row(
       children: [
@@ -93,7 +218,7 @@ class _AttractPageState extends State<AttractPage> {
           child: Align(
             alignment: Alignment.centerLeft,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: BoxConstraints(maxWidth: layout.isWide ? 640 : 520),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,13 +261,13 @@ class _AttractPageState extends State<AttractPage> {
             ),
           ),
         ),
-        const SizedBox(width: 52),
+        SizedBox(width: layout.isWide ? 76 : 52),
         SizedBox(
-          width: 310,
+          width: mascotSize,
           child: Center(
             child: GpMascot(
               state: _mascotState,
-              size: 310,
+              size: mascotSize,
               alignment: Alignment.bottomCenter,
             ),
           ),

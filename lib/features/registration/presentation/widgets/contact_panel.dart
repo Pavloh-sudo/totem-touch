@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/audio/sound_effect.dart';
+import '../../../../core/layout/kiosk_layout.dart';
 import '../../../../shared/buttons/gpa_buttons.dart';
 import '../../../../shared/inputs/gpa_consent_checkbox.dart';
 import '../../../../shared/inputs/gpa_touch_field.dart';
@@ -47,6 +48,77 @@ class ContactPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (KioskLayoutScope.of(context).isCompact) {
+      return SingleChildScrollView(
+        child: Column(
+          key: const ValueKey('registration-contact-panel'),
+          children: [
+            const RegistrationHeading(
+              title: 'Queremos conocerte',
+              subtitle: '¿Dónde podemos compartirte información?',
+              mascotState: GpMascotState.guide,
+            ),
+            const SizedBox(height: 6),
+            GpaTouchField(
+              controller: emailController,
+              focusNode: emailFocus,
+              label: 'Correo electrónico',
+              hint: 'nombre@correo.com',
+              errorText: emailError,
+              isValid: emailValid,
+              onTap: onEmailTap,
+            ),
+            const SizedBox(height: 4),
+            GpaTouchField(
+              controller: phoneController,
+              focusNode: phoneFocus,
+              label: 'Teléfono',
+              hint: '(614) 123-4567',
+              errorText: phoneError,
+              isValid: phoneValid,
+              onTap: onPhoneTap,
+            ),
+            const SizedBox(height: 4),
+            GpaConsentCheckbox(
+              value: acceptsInformation,
+              onChanged: onConsentChanged,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: GpaSecondaryButton(
+                    label: 'Volver',
+                    icon: Icons.arrow_back_rounded,
+                    height: 60,
+                    sound: SoundEffect.back,
+                    onPressed: onBack,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: GpaPrimaryButton(
+                    label: openingNextScreen ? 'Continuando' : 'Continuar',
+                    icon: Icons.arrow_forward_rounded,
+                    trailingIcon: true,
+                    height: 60,
+                    state: openingNextScreen
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    sound: SoundEffect.selection,
+                    onPressed: contactValid && !openingNextScreen
+                        ? onContinue
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      );
+    }
+
     return Column(
       key: const ValueKey('registration-contact-panel'),
       children: [

@@ -375,17 +375,28 @@ class _RegistrationPageState extends State<RegistrationPage> {
       children: [
         Expanded(
           child: AnimatedSwitcher(
-            duration: AppMotion.standard,
-            switchInCurve: AppMotion.standardCurve,
-            switchOutCurve: AppMotion.standardCurve,
+            duration: AppMotion.graceful,
+            reverseDuration: AppMotion.graceful,
+            switchInCurve: AppMotion.screenCurve,
+            switchOutCurve: AppMotion.screenExitCurve,
             transitionBuilder: (child, animation) {
+              final entering = child is IdentityPanel
+                  ? _panel == _RegistrationPanel.identity
+                  : _panel == _RegistrationPanel.contact;
               return FadeTransition(
                 opacity: animation,
                 child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.025, 0),
-                    end: Offset.zero,
-                  ).animate(animation),
+                  position:
+                      Tween<Offset>(
+                        begin: Offset(entering ? 0.025 : -0.012, 0),
+                        end: Offset.zero,
+                      ).animate(
+                        CurvedAnimation(
+                          parent: animation,
+                          curve: AppMotion.screenCurve,
+                          reverseCurve: AppMotion.screenExitCurve,
+                        ),
+                      ),
                   child: child,
                 ),
               );

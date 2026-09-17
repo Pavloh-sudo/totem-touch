@@ -6,17 +6,20 @@ import 'package:flutter/foundation.dart';
 import '../core/animations/app_motion.dart';
 import '../core/audio/sound_controller.dart';
 import '../core/configuration/asset_paths.dart';
+import '../core/session/registration_session_controller.dart';
 import '../core/theme/app_colors.dart';
 import '../data/repositories/interest_submission_repository.dart';
 
 class AppPreloader extends StatefulWidget {
   const AppPreloader({
     required this.repository,
+    required this.sessionController,
     required this.child,
     super.key,
   });
 
   final InterestSubmissionRepository repository;
+  final RegistrationSessionController sessionController;
   final Widget child;
 
   @override
@@ -37,7 +40,7 @@ class _AppPreloaderState extends State<AppPreloader> {
 
   Future<void> _preload() async {
     await Future.wait([
-      widget.repository.initialize(),
+      _prepareStorage(),
       if (kIsWeb) SoundController.instance.preloadEssential(),
       ...AssetPaths.initialImages.map(_cacheImage),
     ]);
@@ -45,6 +48,16 @@ class _AppPreloaderState extends State<AppPreloader> {
     setState(() => _ready = true);
     if (kIsWeb) unawaited(SoundController.instance.preload());
     unawaited(_preloadDeferredImages());
+  }
+
+  Future<void> _prepareStorage() async {
+    await widget.repository.initialize();
+    final identity = await widget.repository.getKioskIdentity();
+    if (identity == null) return;
+    widget.sessionController.updateOrigin(
+      kioskName: identity.kioskName,
+      eventName: identity.eventName,
+    );
   }
 
   Future<void> _preloadDeferredImages() async {

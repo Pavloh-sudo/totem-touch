@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/animations/app_motion.dart';
+import '../../core/layout/kiosk_layout.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
@@ -16,28 +17,65 @@ class GpaProgressIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentIndex = stage.index;
+    final compact = KioskLayoutScope.of(context).isCompact;
 
     return Semantics(
       label: 'Progreso: ${_labels[currentIndex]}',
-      child: SizedBox(
-        width: 344,
-        height: 50,
-        child: Row(
-          children: [
-            for (var index = 0; index < _labels.length; index++) ...[
-              _ProgressPoint(
-                label: _labels[index],
-                active: index <= currentIndex,
-                current: index == currentIndex,
+      child: compact
+          ? SizedBox(
+              height: 32,
+              child: Row(
+                children: [
+                  for (var index = 0; index < _labels.length; index++) ...[
+                    AnimatedContainer(
+                      duration: AppMotion.standard,
+                      width: index == currentIndex ? 11 : 8,
+                      height: index == currentIndex ? 11 : 8,
+                      decoration: BoxDecoration(
+                        color: index <= currentIndex
+                            ? AppColors.gpaCrimson
+                            : AppColors.pureWhite,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: index <= currentIndex
+                              ? AppColors.gpaCrimson
+                              : AppColors.steel,
+                          width: 1.4,
+                        ),
+                      ),
+                    ),
+                    if (index < _labels.length - 1)
+                      Expanded(
+                        child: Container(
+                          height: 2,
+                          color: index < currentIndex
+                              ? AppColors.gpaCrimson
+                              : AppColors.steel.withValues(alpha: 0.38),
+                        ),
+                      ),
+                  ],
+                ],
               ),
-              if (index < _labels.length - 1)
-                Expanded(
-                  child: _ProgressConnector(active: index < currentIndex),
-                ),
-            ],
-          ],
-        ),
-      ),
+            )
+          : SizedBox(
+              width: 344,
+              height: 50,
+              child: Row(
+                children: [
+                  for (var index = 0; index < _labels.length; index++) ...[
+                    _ProgressPoint(
+                      label: _labels[index],
+                      active: index <= currentIndex,
+                      current: index == currentIndex,
+                    ),
+                    if (index < _labels.length - 1)
+                      Expanded(
+                        child: _ProgressConnector(active: index < currentIndex),
+                      ),
+                  ],
+                ],
+              ),
+            ),
     );
   }
 }

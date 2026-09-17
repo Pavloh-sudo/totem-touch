@@ -6,6 +6,7 @@ import '../core/animations/app_motion.dart';
 import '../core/audio/sound_controller.dart';
 import '../core/configuration/asset_paths.dart';
 import '../core/configuration/kiosk_configuration.dart';
+import '../core/layout/kiosk_layout.dart';
 import '../shared/buttons/gpa_buttons.dart';
 import '../shared/feedback/gpa_progress_indicator.dart';
 
@@ -29,12 +30,64 @@ class KioskHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final layout = KioskLayoutScope.of(context);
+    if (layout.isCompact) {
+      return SizedBox(
+        height: height,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: layout.horizontalMargin),
+          child: Row(
+            children: [
+              _AdminLogoHold(
+                onHeld: onLogoHeld,
+                child: Image.asset(
+                  AssetPaths.gpaLogo,
+                  width: logoSize,
+                  height: logoSize,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'GPA',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: AppMotion.standard,
+                  child: progressStage == null
+                      ? const SizedBox.shrink()
+                      : GpaProgressIndicator(
+                          key: ValueKey(progressStage),
+                          stage: progressStage!,
+                        ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              ListenableBuilder(
+                listenable: soundController,
+                builder: (context, child) {
+                  final muted = soundController.isMuted;
+                  return GpaIconButton(
+                    icon: muted
+                        ? Icons.volume_off_rounded
+                        : Icons.volume_up_rounded,
+                    semanticLabel: muted
+                        ? 'Activar sonido'
+                        : 'Silenciar sonido',
+                    onPressed: () {
+                      unawaited(soundController.toggleMute());
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return SizedBox(
       height: height,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: KioskConfiguration.horizontalMargin,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: layout.horizontalMargin),
         child: Stack(
           alignment: Alignment.center,
           children: [

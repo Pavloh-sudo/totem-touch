@@ -1,26 +1,35 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/audio/sound_controller.dart';
 import '../../../core/audio/sound_effect.dart';
+import '../../../core/layout/kiosk_layout.dart';
+import '../../../core/platform/fullscreen_controller.dart';
+import '../../../core/session/registration_session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/export/gpa_excel_exporter.dart';
+import '../../../data/models/kiosk_identity.dart';
 import '../../../data/repositories/interest_submission_repository.dart';
 import '../../../shared/buttons/gpa_buttons.dart';
+import '../../../shared/keyboard/gpa_virtual_keyboard.dart';
+import 'widgets/admin_records_dialog.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({
     required this.repository,
     required this.exporter,
+    required this.sessionController,
     required this.onBack,
     super.key,
   });
 
   final InterestSubmissionRepository repository;
   final GpaExcelExporter exporter;
+  final RegistrationSessionController sessionController;
   final VoidCallback onBack;
 
   @override
@@ -32,6 +41,10 @@ class _AdminScreenState extends State<AdminScreen> {
   bool _exporting = false;
   bool _checkingConnections = false;
   bool _clearingRecords = false;
+  bool _savingIdentity = false;
+  bool _openingRecords = false;
+  bool _exitingFullscreen = false;
+  bool _fullscreenActive = false;
   _StorageState _localState = _StorageState.checking;
   _StorageState _serverState = _StorageState.checking;
 
@@ -40,6 +53,7 @@ class _AdminScreenState extends State<AdminScreen> {
     super.initState();
     _summary = widget.repository.getSummary();
     unawaited(_reviewStatuses(announce: false));
+    unawaited(_refreshFullscreenState());
   }
 
   Future<void> _export() async {
@@ -62,6 +76,106 @@ class _AdminScreenState extends State<AdminScreen> {
     final sound = SoundControllerScope.maybeOf(context);
     if (sound != null) unawaited(sound.play(SoundEffect.success));
     _showMessage('Sonido listo.', success: true);
+  }
+
+  Future<void> _manageRecords() async {
+    if (_openingRecords) return;
+    setState(() => _openingRecords = true);
+    try {
+      final changed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AdminRecordsDialog(repository: widget.repository),
+      );
+      if (changed == true && mounted) {
+        setState(() {
+          _summary = widget.repository.getSummary();
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _openingRecords = false);
+    }
+  }
+
+  Future<void> _refreshFullscreenState() async {
+    final active = await isBrowserFullscreenActive();
+    if (mounted) setState(() => _fullscreenActive = active);
+  }
+
+  Future<void> _toggleFullscreen() async {
+    if (_exitingFullscreen) return;
+    setState(() => _exitingFullscreen = true);
+    if (_fullscreenActive) {
+      final result = await exitBrowserFullscreen();
+      if (!mounted) return;
+      switch (result) {
+        case FullscreenExitResult.exited:
+          _showMessage('Pantalla completa cerrada.', success: true);
+          break;
+        case FullscreenExitResult.notActive:
+          _showMessage(
+            'El navegador ya no está en la pantalla completa de la aplicación.',
+          );
+          break;
+        case FullscreenExitResult.unavailable:
+          _showMessage(
+            'Este navegador no permitió cerrar la pantalla completa.',
+          );
+          break;
+      }
+    } else {
+      final result = await enterBrowserFullscreen();
+      if (!mounted) return;
+      switch (result) {
+        case FullscreenEnterResult.entered:
+        case FullscreenEnterResult.alreadyActive:
+          _showMessage(
+            'Pantalla completa activada. Desde aquí mismo podrás salir sin teclado.',
+            success: true,
+          );
+          break;
+        case FullscreenEnterResult.unavailable:
+          _showMessage(
+            'Este navegador no permitió activar la pantalla completa.',
+          );
+          break;
+      }
+    }
+    await _refreshFullscreenState();
+    if (mounted) setState(() => _exitingFullscreen = false);
+  }
+
+  Future<void> _editKioskIdentity() async {
+    if (_savingIdentity) return;
+    final identity = await showDialog<KioskIdentity>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => _KioskIdentityDialog(
+        kioskName: widget.sessionController.kioskId,
+        eventName: widget.sessionController.eventId,
+      ),
+    );
+    if (identity == null || !mounted) return;
+
+    setState(() => _savingIdentity = true);
+    try {
+      await widget.repository.saveKioskIdentity(identity);
+      widget.sessionController.updateOrigin(
+        kioskName: identity.kioskName,
+        eventName: identity.eventName,
+      );
+      if (!mounted) return;
+      setState(() {});
+      _showMessage(
+        'Origen guardado. Se aplicará a los registros nuevos.',
+        success: true,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage('No fue posible guardar el nombre del kiosco y el evento.');
+    } finally {
+      if (mounted) setState(() => _savingIdentity = false);
+    }
   }
 
   Future<void> _reviewStatuses({bool announce = true}) async {
@@ -161,7 +275,9 @@ class _AdminScreenState extends State<AdminScreen> {
     try {
       await widget.repository.clearAll();
       if (!mounted) return;
-      setState(() => _summary = widget.repository.getSummary());
+      setState(() {
+        _summary = widget.repository.getSummary();
+      });
       _showMessage(
         'Registros de este kiosco reiniciados. La copia del servidor no se borró.',
         success: true,
@@ -200,6 +316,172 @@ class _AdminScreenState extends State<AdminScreen> {
       builder: (context, snapshot) {
         final summary = snapshot.data;
         final loading = snapshot.connectionState != ConnectionState.done;
+        if (KioskLayoutScope.of(context).isCompact) {
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 4),
+                Text(
+                  'Administración',
+                  style: AppTypography.screenTitle.copyWith(fontSize: 29),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Revisa los registros y el estado de guardado del kiosco.',
+                  style: AppTypography.body.copyWith(fontSize: 15),
+                ),
+                const SizedBox(height: 12),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  mainAxisExtent: 104,
+                  children: [
+                    _AdminMetric(
+                      label: 'Registros',
+                      value: loading ? '—' : '${summary?.total ?? 0}',
+                      icon: Icons.people_alt_outlined,
+                    ),
+                    _AdminMetric(
+                      label: 'Pendientes',
+                      value: loading ? '—' : '${summary?.pending ?? 0}',
+                      icon: Icons.cloud_upload_outlined,
+                      accent: AppColors.techCyan,
+                    ),
+                    _AdminMetric(
+                      label: 'Sincronizados',
+                      value: loading ? '—' : '${summary?.synced ?? 0}',
+                      icon: Icons.cloud_done_outlined,
+                      accent: AppColors.successGreen,
+                    ),
+                    _AdminMetric(
+                      label: 'Último registro',
+                      value: loading
+                          ? '—'
+                          : _lastRegistration(summary?.lastRegistrationAt),
+                      icon: Icons.schedule_rounded,
+                      accent: AppColors.graphite,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _KioskIdentityCard(
+                  kioskName: widget.sessionController.kioskId,
+                  eventName: widget.sessionController.eventId,
+                  saving: _savingIdentity,
+                  onEdit: _editKioskIdentity,
+                ),
+                const SizedBox(height: 12),
+                _StorageStatusCard(
+                  localState: _localState,
+                  serverState: _serverState,
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: GpaPrimaryButton(
+                    label: 'Exportar Excel',
+                    icon: Icons.download_rounded,
+                    height: 58,
+                    state: _exporting
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    onPressed: _exporting ? null : _export,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: GpaSecondaryButton(
+                    label: _openingRecords
+                        ? 'Abriendo registros'
+                        : 'Gestionar registros',
+                    icon: Icons.manage_search_rounded,
+                    height: 58,
+                    state: _openingRecords
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    onPressed: _openingRecords ? null : _manageRecords,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: GpaSecondaryButton(
+                    label: _exitingFullscreen
+                        ? 'Cambiando pantalla completa'
+                        : _fullscreenActive
+                        ? 'Salir de pantalla completa'
+                        : 'Activar pantalla completa',
+                    icon: _fullscreenActive
+                        ? Icons.fullscreen_exit_rounded
+                        : Icons.fullscreen_rounded,
+                    height: 58,
+                    state: _exitingFullscreen
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    onPressed: _exitingFullscreen ? null : _toggleFullscreen,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: GpaSecondaryButton(
+                    label: 'Probar sonido',
+                    icon: Icons.volume_up_rounded,
+                    height: 58,
+                    onPressed: _testSound,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: GpaSecondaryButton(
+                    label: _checkingConnections
+                        ? 'Revisando estados'
+                        : 'Revisar estados',
+                    icon: Icons.sync_rounded,
+                    height: 58,
+                    state: _checkingConnections
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    onPressed: _checkingConnections
+                        ? null
+                        : () => _reviewStatuses(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: GpaSecondaryButton(
+                    label: 'Volver al kiosco',
+                    icon: Icons.arrow_back_rounded,
+                    height: 58,
+                    onPressed: widget.onBack,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                GpaDangerButton(
+                  label: _clearingRecords
+                      ? 'Reiniciando registros'
+                      : 'Reiniciar registros de prueba',
+                  icon: Icons.delete_forever_rounded,
+                  height: 58,
+                  expand: true,
+                  state: _clearingRecords
+                      ? GpaButtonState.loading
+                      : GpaButtonState.normal,
+                  onPressed: _clearingRecords ? null : _requestRecordsReset,
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          );
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -213,37 +495,52 @@ class _AdminScreenState extends State<AdminScreen> {
             const SizedBox(height: 14),
             Row(
               children: [
-                _AdminMetric(
-                  label: 'Registros',
-                  value: loading ? '—' : '${summary?.total ?? 0}',
-                  icon: Icons.people_alt_outlined,
+                Expanded(
+                  child: _AdminMetric(
+                    label: 'Registros',
+                    value: loading ? '—' : '${summary?.total ?? 0}',
+                    icon: Icons.people_alt_outlined,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                _AdminMetric(
-                  label: 'Pendientes',
-                  value: loading ? '—' : '${summary?.pending ?? 0}',
-                  icon: Icons.cloud_upload_outlined,
-                  accent: AppColors.techCyan,
+                Expanded(
+                  child: _AdminMetric(
+                    label: 'Pendientes',
+                    value: loading ? '—' : '${summary?.pending ?? 0}',
+                    icon: Icons.cloud_upload_outlined,
+                    accent: AppColors.techCyan,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                _AdminMetric(
-                  label: 'Sincronizados',
-                  value: loading ? '—' : '${summary?.synced ?? 0}',
-                  icon: Icons.cloud_done_outlined,
-                  accent: AppColors.successGreen,
+                Expanded(
+                  child: _AdminMetric(
+                    label: 'Sincronizados',
+                    value: loading ? '—' : '${summary?.synced ?? 0}',
+                    icon: Icons.cloud_done_outlined,
+                    accent: AppColors.successGreen,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                _AdminMetric(
-                  label: 'Último registro',
-                  value: loading
-                      ? '—'
-                      : _lastRegistration(summary?.lastRegistrationAt),
-                  icon: Icons.schedule_rounded,
-                  accent: AppColors.graphite,
+                Expanded(
+                  child: _AdminMetric(
+                    label: 'Último registro',
+                    value: loading
+                        ? '—'
+                        : _lastRegistration(summary?.lastRegistrationAt),
+                    icon: Icons.schedule_rounded,
+                    accent: AppColors.graphite,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
+            _KioskIdentityCard(
+              kioskName: widget.sessionController.kioskId,
+              eventName: widget.sessionController.eventId,
+              saving: _savingIdentity,
+              onEdit: _editKioskIdentity,
+            ),
+            const SizedBox(height: 12),
             _StorageStatusCard(
               localState: _localState,
               serverState: _serverState,
@@ -265,10 +562,33 @@ class _AdminScreenState extends State<AdminScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: GpaSecondaryButton(
-                    label: 'Probar sonido',
-                    icon: Icons.volume_up_rounded,
+                    label: _openingRecords
+                        ? 'Abriendo registros'
+                        : 'Gestionar registros',
+                    icon: Icons.manage_search_rounded,
                     height: 60,
-                    onPressed: _testSound,
+                    state: _openingRecords
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    onPressed: _openingRecords ? null : _manageRecords,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: GpaSecondaryButton(
+                    label: _exitingFullscreen
+                        ? 'Cambiando pantalla completa'
+                        : _fullscreenActive
+                        ? 'Salir de pantalla completa'
+                        : 'Activar pantalla completa',
+                    icon: _fullscreenActive
+                        ? Icons.fullscreen_exit_rounded
+                        : Icons.fullscreen_rounded,
+                    height: 60,
+                    state: _exitingFullscreen
+                        ? GpaButtonState.loading
+                        : GpaButtonState.normal,
+                    onPressed: _exitingFullscreen ? null : _toggleFullscreen,
                   ),
                 ),
               ],
@@ -276,6 +596,15 @@ class _AdminScreenState extends State<AdminScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
+                Expanded(
+                  child: GpaSecondaryButton(
+                    label: 'Probar sonido',
+                    icon: Icons.volume_up_rounded,
+                    height: 60,
+                    onPressed: _testSound,
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: GpaSecondaryButton(
                     label: _checkingConnections
@@ -322,6 +651,406 @@ class _AdminScreenState extends State<AdminScreen> {
   }
 }
 
+class _KioskIdentityCard extends StatelessWidget {
+  const _KioskIdentityCard({
+    required this.kioskName,
+    required this.eventName,
+    required this.saving,
+    required this.onEdit,
+  });
+
+  final String kioskName;
+  final String eventName;
+  final bool saving;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
+    return Container(
+      width: double.infinity,
+      height: compact ? null : 96,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 14 : 18,
+        vertical: 14,
+      ),
+      decoration: AppSurfaces.card(),
+      child: Row(
+        children: [
+          Container(
+            width: compact ? 44 : 48,
+            height: compact ? 44 : 48,
+            decoration: BoxDecoration(
+              color: AppColors.gpaCrimson.withValues(alpha: 0.09),
+              borderRadius: BorderRadius.circular(compact ? 13 : 15),
+            ),
+            child: const Icon(
+              Icons.badge_outlined,
+              color: AppColors.gpaCrimson,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Origen de los registros',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.subtitle.copyWith(
+                    fontSize: compact ? 15 : 16,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Kiosco: $kioskName',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.auxiliary.copyWith(
+                    color: AppColors.carbon,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  'Evento: $eventName',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.auxiliary.copyWith(
+                    color: AppColors.graphite,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          GpaIconButton(
+            icon: Icons.edit_rounded,
+            semanticLabel: 'Cambiar nombre del kiosco y evento',
+            state: saving ? GpaButtonState.loading : GpaButtonState.normal,
+            onPressed: saving ? null : onEdit,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KioskIdentityDialog extends StatefulWidget {
+  const _KioskIdentityDialog({
+    required this.kioskName,
+    required this.eventName,
+  });
+
+  final String kioskName;
+  final String eventName;
+
+  @override
+  State<_KioskIdentityDialog> createState() => _KioskIdentityDialogState();
+}
+
+class _KioskIdentityDialogState extends State<_KioskIdentityDialog> {
+  late final TextEditingController _kioskController;
+  late final TextEditingController _eventController;
+  late final FocusNode _kioskFocus;
+  late final FocusNode _eventFocus;
+  _IdentityField _activeField = _IdentityField.kiosk;
+
+  bool get _canSave =>
+      _kioskController.text.trim().isNotEmpty &&
+      _eventController.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _kioskController = TextEditingController(text: widget.kioskName)
+      ..addListener(_refresh);
+    _eventController = TextEditingController(text: widget.eventName)
+      ..addListener(_refresh);
+    _kioskController.selection = TextSelection.collapsed(
+      offset: _kioskController.text.length,
+    );
+    _eventController.selection = TextSelection.collapsed(
+      offset: _eventController.text.length,
+    );
+    _kioskFocus = FocusNode()..addListener(_handleKioskFocus);
+    _eventFocus = FocusNode()..addListener(_handleEventFocus);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  void _handleKioskFocus() {
+    if (_kioskFocus.hasFocus && mounted) {
+      setState(() => _activeField = _IdentityField.kiosk);
+    }
+  }
+
+  void _handleEventFocus() {
+    if (_eventFocus.hasFocus && mounted) {
+      setState(() => _activeField = _IdentityField.event);
+    }
+  }
+
+  TextEditingController get _activeController =>
+      _activeField == _IdentityField.kiosk
+      ? _kioskController
+      : _eventController;
+
+  FocusNode get _activeFocus =>
+      _activeField == _IdentityField.kiosk ? _kioskFocus : _eventFocus;
+
+  void _insert(String value) {
+    final controller = _activeController;
+    final current = controller.value;
+    final selection = current.selection.isValid
+        ? current.selection
+        : TextSelection.collapsed(offset: current.text.length);
+    final start = selection.start.clamp(0, current.text.length);
+    final end = selection.end.clamp(0, current.text.length);
+    final inserted = value.length == 1 && start == 0
+        ? value.toUpperCase()
+        : value;
+    final text = current.text.replaceRange(start, end, inserted);
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: start + inserted.length),
+    );
+    _activeFocus.requestFocus();
+  }
+
+  void _backspace() {
+    final controller = _activeController;
+    final current = controller.value;
+    if (current.text.isEmpty) return;
+    final selection = current.selection.isValid
+        ? current.selection
+        : TextSelection.collapsed(offset: current.text.length);
+    final start = selection.start.clamp(0, current.text.length);
+    final end = selection.end.clamp(0, current.text.length);
+    final removeStart = start == end ? (start - 1).clamp(0, start) : start;
+    final text = current.text.replaceRange(removeStart, end, '');
+    controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: removeStart),
+    );
+    _activeFocus.requestFocus();
+  }
+
+  void _keyboardDone() {
+    if (_activeField == _IdentityField.kiosk) {
+      _eventFocus.requestFocus();
+      return;
+    }
+    _save();
+  }
+
+  void _save() {
+    if (!_canSave) return;
+    Navigator.of(context).pop(
+      KioskIdentity(
+        kioskName: _kioskController.text.trim(),
+        eventName: _eventController.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: compact ? 16 : 180,
+        vertical: 20,
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Container(
+          padding: EdgeInsets.all(compact ? 20 : 28),
+          decoration: AppSurfaces.card(),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Identificar este kiosco',
+                  style: AppTypography.screenTitle.copyWith(
+                    fontSize: compact ? 25 : 29,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Estos datos se guardan en cada registro nuevo y aparecen en el Excel.',
+                  style: AppTypography.body.copyWith(
+                    fontSize: compact ? 14 : 16,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _IdentityTextField(
+                  key: const ValueKey('kiosk-name-field'),
+                  controller: _kioskController,
+                  focusNode: _kioskFocus,
+                  label: 'Nombre del kiosco',
+                  hint: 'Ej. Recepción principal',
+                  autofocus: true,
+                  textInputAction: TextInputAction.next,
+                  onSubmitted: (_) => _eventFocus.requestFocus(),
+                  onTap: () =>
+                      setState(() => _activeField = _IdentityField.kiosk),
+                ),
+                const SizedBox(height: 12),
+                _IdentityTextField(
+                  key: const ValueKey('event-name-field'),
+                  controller: _eventController,
+                  focusNode: _eventFocus,
+                  label: 'Nombre del evento',
+                  hint: 'Ej. Expo Manufactura 2026',
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _save(),
+                  onTap: () =>
+                      setState(() => _activeField = _IdentityField.event),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Los registros anteriores conservan el nombre con el que fueron capturados.',
+                  style: AppTypography.auxiliary.copyWith(fontSize: 12),
+                ),
+                const SizedBox(height: 20),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final stacked = constraints.maxWidth < 430;
+                    final cancel = GpaSecondaryButton(
+                      label: 'Cancelar',
+                      height: 58,
+                      onPressed: () => Navigator.of(context).pop(),
+                    );
+                    final save = GpaPrimaryButton(
+                      label: 'Guardar datos',
+                      icon: Icons.save_outlined,
+                      height: 58,
+                      state: _canSave
+                          ? GpaButtonState.normal
+                          : GpaButtonState.disabled,
+                      onPressed: _canSave ? _save : null,
+                    );
+                    if (stacked) {
+                      return Column(
+                        children: [
+                          SizedBox(width: double.infinity, child: save),
+                          const SizedBox(height: 10),
+                          SizedBox(width: double.infinity, child: cancel),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: cancel),
+                        const SizedBox(width: 12),
+                        Expanded(child: save),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                GpaVirtualKeyboard(
+                  visible: true,
+                  layout: GpaKeyboardLayout.text,
+                  onText: _insert,
+                  onBackspace: _backspace,
+                  onDone: _keyboardDone,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _kioskController
+      ..removeListener(_refresh)
+      ..dispose();
+    _eventController
+      ..removeListener(_refresh)
+      ..dispose();
+    _kioskFocus
+      ..removeListener(_handleKioskFocus)
+      ..dispose();
+    _eventFocus
+      ..removeListener(_handleEventFocus)
+      ..dispose();
+    super.dispose();
+  }
+}
+
+class _IdentityTextField extends StatelessWidget {
+  const _IdentityTextField({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.textInputAction,
+    required this.onSubmitted,
+    required this.onTap,
+    this.focusNode,
+    this.autofocus = false,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final FocusNode? focusNode;
+  final String label;
+  final String hint;
+  final TextInputAction textInputAction;
+  final ValueChanged<String> onSubmitted;
+  final VoidCallback onTap;
+  final bool autofocus;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: textInputAction,
+      onSubmitted: onSubmitted,
+      onTap: onTap,
+      inputFormatters: [LengthLimitingTextInputFormatter(100)],
+      style: AppTypography.field.copyWith(fontSize: 18),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        counterText: '',
+        filled: true,
+        fillColor: AppColors.pureWhite,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 17,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(
+            color: AppColors.steel.withValues(alpha: 0.62),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.gpaCrimson, width: 2),
+        ),
+      ),
+    );
+  }
+}
+
+enum _IdentityField { kiosk, event }
+
 enum _StorageState { checking, ready, unavailable }
 
 class _StorageStatusCard extends StatelessWidget {
@@ -349,6 +1078,74 @@ class _StorageStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
+    if (compact) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(14),
+        decoration: AppSurfaces.card(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.techCyan.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.storage_rounded,
+                    color: AppColors.techCyan,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Estado de guardado',
+                        style: AppTypography.subtitle.copyWith(fontSize: 16),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _description,
+                        style: AppTypography.auxiliary.copyWith(
+                          fontSize: 12,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _StorageStatusPill(
+                    label: 'En este kiosco',
+                    state: localState,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _StorageStatusPill(
+                    label: 'Servidor',
+                    state: serverState,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       width: double.infinity,
       height: 92,
@@ -425,7 +1222,7 @@ class _StorageStatusPill extends StatelessWidget {
     };
 
     return Container(
-      width: 126,
+      width: KioskLayoutScope.of(context).isCompact ? null : 126,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
@@ -486,9 +1283,13 @@ class _ResetConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 190),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: compact ? 16 : 190,
+        vertical: 20,
+      ),
       child: Container(
         padding: const EdgeInsets.all(26),
         decoration: AppSurfaces.card(),
@@ -568,30 +1369,28 @@ class _AdminMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        height: 108,
-        padding: const EdgeInsets.all(15),
-        decoration: AppSurfaces.card(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: accent, size: 24),
-            const Spacer(),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.screenTitle.copyWith(fontSize: 26),
-            ),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.auxiliary.copyWith(fontSize: 12),
-            ),
-          ],
-        ),
+    return Container(
+      height: 108,
+      padding: const EdgeInsets.all(15),
+      decoration: AppSurfaces.card(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: accent, size: 24),
+          const Spacer(),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.screenTitle.copyWith(fontSize: 26),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.auxiliary.copyWith(fontSize: 12),
+          ),
+        ],
       ),
     );
   }

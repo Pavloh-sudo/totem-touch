@@ -1,3 +1,4 @@
+import '../models/kiosk_identity.dart';
 import '../models/registration_session.dart';
 import '../models/stored_registration.dart';
 import '../repositories/interest_submission_repository.dart';
@@ -6,12 +7,21 @@ class MemoryInterestSubmissionRepository
     implements InterestSubmissionRepository {
   final List<StoredRegistration> _records = [];
   final Set<String> _savedIds = {};
+  KioskIdentity? _kioskIdentity;
 
   List<RegistrationSession> get submissions =>
       List.unmodifiable(_records.map((record) => record.session));
 
   @override
   Future<void> initialize() async {}
+
+  @override
+  Future<KioskIdentity?> getKioskIdentity() async => _kioskIdentity;
+
+  @override
+  Future<void> saveKioskIdentity(KioskIdentity identity) async {
+    _kioskIdentity = identity;
+  }
 
   @override
   Future<void> save(RegistrationSession session) async {
@@ -29,6 +39,16 @@ class MemoryInterestSubmissionRepository
   @override
   Future<List<StoredRegistration>> getAll() async {
     return List.unmodifiable(_records);
+  }
+
+  @override
+  Future<RegistrationDeletionResult> deleteRecord(String sessionId) async {
+    _records.removeWhere((record) => record.session.sessionId == sessionId);
+    _savedIds.remove(sessionId);
+    return const RegistrationDeletionResult(
+      deletedLocally: true,
+      deletedFromServer: false,
+    );
   }
 
   @override

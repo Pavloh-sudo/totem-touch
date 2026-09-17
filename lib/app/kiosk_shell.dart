@@ -6,6 +6,7 @@ import '../core/animations/app_motion.dart';
 import '../core/audio/sound_controller.dart';
 import '../core/audio/sound_effect.dart';
 import '../core/configuration/kiosk_configuration.dart';
+import '../core/layout/kiosk_layout.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_surfaces.dart';
 import '../core/theme/app_typography.dart';
@@ -155,12 +156,13 @@ class _KioskShellState extends State<KioskShell> {
       child: Scaffold(
         body: ColoredBox(
           color: AppColors.outerBackground,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.contain,
-              child: SizedBox(
-                width: KioskConfiguration.designWidth,
-                height: KioskConfiguration.designHeight,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final layout = KioskLayoutData.resolve(
+                Size(constraints.maxWidth, constraints.maxHeight),
+              );
+              final canvas = KioskLayoutScope(
+                data: layout,
                 child: TechnicalBackground(
                   child: SafeArea(
                     child: Listener(
@@ -174,20 +176,31 @@ class _KioskShellState extends State<KioskShell> {
                                 KioskHeader(
                                   soundController: _soundController,
                                   progressStage: widget.progressStage,
-                                  height: widget.headerHeight,
-                                  logoSize: widget.logoSize,
+                                  height: layout.effectiveHeaderHeight(
+                                    widget.headerHeight,
+                                  ),
+                                  logoSize: layout.effectiveLogoSize(
+                                    widget.logoSize,
+                                  ),
                                   companion: widget.headerCompanion,
                                   onLogoHeld: widget.onLogoHeld,
                                 ),
                                 Expanded(
                                   child: Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: KioskConfiguration.horizontalMargin,
-                                      right:
-                                          KioskConfiguration.horizontalMargin,
-                                      bottom: KioskConfiguration.bottomMargin,
+                                    padding: EdgeInsets.only(
+                                      left: layout.horizontalMargin,
+                                      right: layout.horizontalMargin,
+                                      bottom: layout.bottomMargin,
                                     ),
-                                    child: widget.child,
+                                    child: Align(
+                                      alignment: Alignment.topCenter,
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: layout.contentMaxWidth,
+                                        ),
+                                        child: widget.child,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -205,8 +218,19 @@ class _KioskShellState extends State<KioskShell> {
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+
+              if (layout.isCompact) return canvas;
+              return SizedBox.expand(
+                child: FittedBox(
+                  fit: BoxFit.contain,
+                  child: SizedBox.fromSize(
+                    size: layout.canvasSize,
+                    child: canvas,
+                  ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -231,6 +255,7 @@ class _InactivityWarningOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: AppMotion.standard,
@@ -247,11 +272,14 @@ class _InactivityWarningOverlay extends StatelessWidget {
               ),
             ),
             Center(
-              child: Opacity(
-                opacity: progress,
-                child: Transform.scale(
-                  scale: 0.96 + (0.04 * progress),
-                  child: child,
+              child: Padding(
+                padding: EdgeInsets.all(compact ? 16 : 0),
+                child: Opacity(
+                  opacity: progress,
+                  child: Transform.scale(
+                    scale: 0.96 + (0.04 * progress),
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -260,8 +288,8 @@ class _InactivityWarningOverlay extends StatelessWidget {
       },
       child: Container(
         key: const ValueKey('inactivity-warning-modal'),
-        width: 490,
-        padding: const EdgeInsets.all(30),
+        width: compact ? double.infinity : 490,
+        padding: EdgeInsets.all(compact ? 22 : 30),
         decoration: AppSurfaces.card(selected: false),
         child: Column(
           mainAxisSize: MainAxisSize.min,

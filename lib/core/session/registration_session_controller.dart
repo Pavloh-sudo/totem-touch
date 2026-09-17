@@ -8,17 +8,19 @@ class RegistrationSessionController extends ChangeNotifier {
   RegistrationSessionController({
     DateTime Function()? clock,
     String Function()? idGenerator,
-    this.kioskId = 'kiosco-gpa-01',
-    this.eventId = 'evento-gpa',
+    String kioskId = 'kiosco-gpa-01',
+    String eventId = 'evento-gpa',
   }) : _clock = clock ?? DateTime.now,
-       _idGenerator = idGenerator ?? _SessionIdGenerator().next {
+       _idGenerator = idGenerator ?? _SessionIdGenerator().next,
+       _kioskId = kioskId.trim(),
+       _eventId = eventId.trim() {
     _nextSessionId = _idGenerator();
   }
 
   final DateTime Function() _clock;
   final String Function() _idGenerator;
-  final String kioskId;
-  final String eventId;
+  String _kioskId;
+  String _eventId;
 
   RegistrationSession? _current;
   late String _nextSessionId;
@@ -26,6 +28,20 @@ class RegistrationSessionController extends ChangeNotifier {
   RegistrationSession? get current => _current;
   bool get hasActiveSession => _current != null;
   String get nextSessionId => _nextSessionId;
+  String get kioskId => _kioskId;
+  String get eventId => _eventId;
+
+  void updateOrigin({required String kioskName, required String eventName}) {
+    final normalizedKiosk = kioskName.trim();
+    final normalizedEvent = eventName.trim();
+    if (normalizedKiosk.isEmpty || normalizedEvent.isEmpty) {
+      throw ArgumentError('El kiosco y el evento deben tener nombre.');
+    }
+    if (_kioskId == normalizedKiosk && _eventId == normalizedEvent) return;
+    _kioskId = normalizedKiosk;
+    _eventId = normalizedEvent;
+    notifyListeners();
+  }
 
   RegistrationSession begin() {
     if (_current != null) resetForNextVisitor();
@@ -42,8 +58,8 @@ class RegistrationSessionController extends ChangeNotifier {
       additionalMessage: '',
       completedAt: null,
       duration: null,
-      kioskId: kioskId,
-      eventId: eventId,
+      kioskId: _kioskId,
+      eventId: _eventId,
     );
     notifyListeners();
     return _current!;

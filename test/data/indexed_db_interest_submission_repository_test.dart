@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_shim.dart';
 import 'package:kiosco_gpa/data/local/indexed_db_interest_submission_repository.dart';
+import 'package:kiosco_gpa/data/models/kiosk_identity.dart';
 import 'package:kiosco_gpa/data/models/registration_session.dart';
 import 'package:kiosco_gpa/data/models/visitor_registration.dart';
 
@@ -39,6 +40,12 @@ void main() {
 
       await firstRepository.save(submission);
       await firstRepository.save(submission);
+      await firstRepository.saveKioskIdentity(
+        const KioskIdentity(
+          kioskName: 'Recepción norte',
+          eventName: 'Expo Manufactura 2026',
+        ),
+      );
 
       final secondRepository = IndexedDbInterestSubmissionRepository(
         factory: idbFactoryMemory,
@@ -60,6 +67,9 @@ void main() {
       expect(summary.synced, 0);
       expect(summary.lastRegistrationAt, submission.completedAt);
       expect(await secondRepository.checkStorage(), isTrue);
+      final identity = await secondRepository.getKioskIdentity();
+      expect(identity?.kioskName, 'Recepción norte');
+      expect(identity?.eventName, 'Expo Manufactura 2026');
 
       expect(await secondRepository.getPending(), hasLength(1));
       await secondRepository.markSynced(submission.sessionId);
@@ -68,6 +78,13 @@ void main() {
       expect(syncedSummary.pending, 0);
       expect(syncedSummary.synced, 1);
 
+      await secondRepository.deleteRecord(submission.sessionId);
+      expect(await secondRepository.getAll(), isEmpty);
+      expect(
+        (await secondRepository.getKioskIdentity())?.kioskName,
+        'Recepción norte',
+      );
+
       await secondRepository.clearAll();
       expect(await secondRepository.getAll(), isEmpty);
       final clearedSummary = await secondRepository.getSummary();
@@ -75,6 +92,10 @@ void main() {
       expect(clearedSummary.pending, 0);
       expect(clearedSummary.synced, 0);
       expect(clearedSummary.lastRegistrationAt, isNull);
+      expect(
+        (await secondRepository.getKioskIdentity())?.eventName,
+        'Expo Manufactura 2026',
+      );
     },
   );
 }

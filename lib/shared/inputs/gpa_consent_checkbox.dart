@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/animations/app_motion.dart';
 import '../../core/audio/sound_controller.dart';
 import '../../core/audio/sound_effect.dart';
+import '../../core/layout/kiosk_layout.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
@@ -66,6 +67,7 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
     return Semantics(
       checked: widget.value,
       label: 'Acepto compartir mis datos con Grupo GPA. Campo requerido',
@@ -122,39 +124,38 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Acepto compartir mis datos con Grupo GPA y recibir '
-                        'información relacionada con los temas que seleccione.',
-                        style: AppTypography.label.copyWith(
-                          color: AppColors.carbon,
-                          fontSize: 15,
-                        ),
+                child: compact
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Acepto compartir mis datos con Grupo GPA y recibir '
+                            'información relacionada con los temas que seleccione.',
+                            style: AppTypography.label.copyWith(
+                              color: AppColors.carbon,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          _RequiredBadge(),
+                        ],
+                      )
+                    : Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Acepto compartir mis datos con Grupo GPA y recibir '
+                              'información relacionada con los temas que seleccione.',
+                              style: AppTypography.label.copyWith(
+                                color: AppColors.carbon,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const _RequiredBadge(),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.gpaCrimson.withValues(alpha: 0.09),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'Requerido',
-                        style: AppTypography.auxiliary.copyWith(
-                          color: AppColors.gpaCrimson,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
             ],
           ),
@@ -167,5 +168,28 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
   void dispose() {
     _checkController.dispose();
     super.dispose();
+  }
+}
+
+class _RequiredBadge extends StatelessWidget {
+  const _RequiredBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.gpaCrimson.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        'Requerido',
+        style: AppTypography.auxiliary.copyWith(
+          color: AppColors.gpaCrimson,
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+      ),
+    );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/animations/app_motion.dart';
 import '../../../core/audio/sound_controller.dart';
 import '../../../core/audio/sound_effect.dart';
+import '../../../core/layout/kiosk_layout.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
@@ -124,6 +125,7 @@ class _InterestsPageState extends State<InterestsPage> {
     return ListenableBuilder(
       listenable: widget.navigator,
       builder: (context, child) {
+        final compact = KioskLayoutScope.of(context).isCompact;
         final navigator = widget.navigator;
         final isRoot = navigator.isAtRoot;
         final hasSelections = navigator.selectionCount > 0;
@@ -138,9 +140,11 @@ class _InterestsPageState extends State<InterestsPage> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 6),
+                SizedBox(height: compact ? 2 : 6),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: compact
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
                   children: [
                     GpaIconButton(
                       icon: Icons.arrow_back_rounded,
@@ -150,7 +154,7 @@ class _InterestsPageState extends State<InterestsPage> {
                       sound: SoundEffect.back,
                       onPressed: _busy ? null : _goBack,
                     ),
-                    const SizedBox(width: 18),
+                    SizedBox(width: compact ? 10 : 18),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,6 +168,7 @@ class _InterestsPageState extends State<InterestsPage> {
                                   ? AppColors.graphite
                                   : AppColors.gpaCrimson,
                               fontWeight: FontWeight.w600,
+                              fontSize: compact ? 12 : null,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -173,10 +178,10 @@ class _InterestsPageState extends State<InterestsPage> {
                                       ? '¿Te gustaría explorar algo más?'
                                       : '¿Qué te gustaría explorar?'
                                 : '¿Qué opciones te interesan?',
-                            maxLines: 1,
+                            maxLines: compact ? 2 : 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.screenTitle.copyWith(
-                              fontSize: 30,
+                              fontSize: compact ? 24 : 30,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -186,26 +191,46 @@ class _InterestsPageState extends State<InterestsPage> {
                                       ? 'Puedes elegir otra área o continuar con tus selecciones.'
                                       : 'Elige un área para ver sus opciones.'
                                 : 'Puedes elegir más de una opción.',
-                            style: AppTypography.body.copyWith(fontSize: 16),
+                            maxLines: compact ? 2 : 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.body.copyWith(
+                              fontSize: compact ? 14 : 16,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    if (navigator.selectionCount > 0)
+                    if (!compact && navigator.selectionCount > 0)
                       _SelectionCountBadge(count: navigator.selectionCount),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: compact ? 10 : 16),
                 Expanded(
                   child: AnimatedSwitcher(
                     duration: AppMotion.screen,
-                    switchInCurve: AppMotion.standardCurve,
-                    switchOutCurve: AppMotion.standardCurve,
+                    reverseDuration: AppMotion.screen,
+                    switchInCurve: AppMotion.screenCurve,
+                    switchOutCurve: AppMotion.screenExitCurve,
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        alignment: Alignment.topCenter,
+                        children: [...previousChildren, ?currentChild],
+                      );
+                    },
                     transitionBuilder: (child, animation) {
-                      final offset = Tween<Offset>(
-                        begin: const Offset(0.015, 0),
-                        end: Offset.zero,
-                      ).animate(animation);
+                      final entering =
+                          child.key == ValueKey('interest-level-$levelKey');
+                      final offset =
+                          Tween<Offset>(
+                            begin: Offset(entering ? 0.024 : -0.012, 0),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: AppMotion.screenCurve,
+                              reverseCurve: AppMotion.screenExitCurve,
+                            ),
+                          );
                       return FadeTransition(
                         opacity: animation,
                         child: SlideTransition(position: offset, child: child),
@@ -287,6 +312,46 @@ class _SelectedInterestsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
+    if (compact) {
+      return Container(
+        key: const ValueKey('selected-interests-bar'),
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 6),
+        decoration: AppSurfaces.card(selected: false),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.bookmark_added_rounded,
+                  color: AppColors.techCyan,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$count ${count == 1 ? 'opción seleccionada' : 'opciones seleccionadas'}',
+                    style: AppTypography.label.copyWith(fontSize: 14),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: GpaPrimaryButton(
+                label: 'Continuar',
+                icon: Icons.arrow_forward_rounded,
+                trailingIcon: true,
+                height: 50,
+                sound: SoundEffect.selection,
+                onPressed: onContinue,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       key: const ValueKey('selected-interests-bar'),
       height: 58,
@@ -332,6 +397,7 @@ class _ExploreMoreOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: AppMotion.graceful,
@@ -350,64 +416,93 @@ class _ExploreMoreOverlay extends StatelessWidget {
           ),
         );
       },
-      child: Container(
-        key: const ValueKey('interest-explore-more'),
-        width: 570,
-        padding: const EdgeInsets.all(28),
-        decoration: AppSurfaces.card(selected: true),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                color: AppColors.techCyan.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
+      child: Padding(
+        padding: EdgeInsets.all(compact ? 16 : 0),
+        child: Container(
+          key: const ValueKey('interest-explore-more'),
+          width: compact ? double.infinity : 570,
+          padding: EdgeInsets.all(compact ? 20 : 28),
+          decoration: AppSurfaces.card(selected: true),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: AppColors.techCyan.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.travel_explore_rounded,
+                  color: AppColors.techCyan,
+                  size: 38,
+                ),
               ),
-              child: const Icon(
-                Icons.travel_explore_rounded,
-                color: AppColors.techCyan,
-                size: 38,
+              const SizedBox(height: 16),
+              Text(
+                'Tus intereses van tomando forma',
+                textAlign: TextAlign.center,
+                style: AppTypography.screenTitle.copyWith(
+                  fontSize: compact ? 26 : null,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Tus intereses van tomando forma',
-              style: AppTypography.screenTitle,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Llevas $total ${total == 1 ? 'opción seleccionada' : 'opciones seleccionadas'}. '
-              '¿Te gustaría explorar otra área?',
-              textAlign: TextAlign.center,
-              style: AppTypography.body,
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
+              const SizedBox(height: 8),
+              Text(
+                'Llevas $total ${total == 1 ? 'opción seleccionada' : 'opciones seleccionadas'}. '
+                '¿Te gustaría explorar otra área?',
+                textAlign: TextAlign.center,
+                style: AppTypography.body,
+              ),
+              const SizedBox(height: 24),
+              if (compact) ...[
+                SizedBox(
+                  width: double.infinity,
                   child: GpaSecondaryButton(
                     label: 'Elegir otra área',
                     icon: Icons.add_rounded,
-                    height: 62,
+                    height: 58,
                     onPressed: onChooseMore,
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
                   child: GpaPrimaryButton(
                     label: 'Continuar',
                     icon: Icons.arrow_forward_rounded,
                     trailingIcon: true,
-                    height: 62,
+                    height: 58,
                     sound: SoundEffect.selection,
                     onPressed: onContinue,
                   ),
                 ),
-              ],
-            ),
-          ],
+              ] else
+                Row(
+                  children: [
+                    Expanded(
+                      child: GpaSecondaryButton(
+                        label: 'Elegir otra área',
+                        icon: Icons.add_rounded,
+                        height: 62,
+                        onPressed: onChooseMore,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: GpaPrimaryButton(
+                        label: 'Continuar',
+                        icon: Icons.arrow_forward_rounded,
+                        trailingIcon: true,
+                        height: 62,
+                        sound: SoundEffect.selection,
+                        onPressed: onContinue,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

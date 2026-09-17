@@ -1,5 +1,6 @@
 import 'package:idb_shim/idb.dart';
 
+import '../models/kiosk_identity.dart';
 import '../models/registration_session.dart';
 import '../models/stored_registration.dart';
 import '../repositories/interest_submission_repository.dart';
@@ -12,8 +13,10 @@ class IndexedDbInterestSubmissionRepository
     this.databaseName = 'gpa_totem_touch',
   }) : _factory = factory ?? platformIdbFactory;
 
-  static const _databaseVersion = 1;
+  static const _databaseVersion = 2;
   static const _storeName = 'registrations';
+  static const _settingsStoreName = 'settings';
+  static const _identityKey = 'kioskIdentity';
   static const _completedAtIndex = 'completedAt';
   static const _syncStatusIndex = 'syncStatus';
 
@@ -32,15 +35,48 @@ class IndexedDbInterestSubmissionRepository
       version: _databaseVersion,
       onUpgradeNeeded: (event) {
         final database = event.database;
-        if (database.objectStoreNames.contains(_storeName)) return;
-        final store = database.createObjectStore(
-          _storeName,
-          keyPath: 'sessionId',
-        );
-        store.createIndex(_completedAtIndex, 'completedAt');
-        store.createIndex(_syncStatusIndex, 'syncStatus');
+        if (!database.objectStoreNames.contains(_storeName)) {
+          final store = database.createObjectStore(
+            _storeName,
+            keyPath: 'sessionId',
+          );
+          store.createIndex(_completedAtIndex, 'completedAt');
+          store.createIndex(_syncStatusIndex, 'syncStatus');
+        }
+        if (!database.objectStoreNames.contains(_settingsStoreName)) {
+          database.createObjectStore(_settingsStoreName, keyPath: 'key');
+        }
       },
     );
+  }
+
+  @override
+  Future<KioskIdentity?> getKioskIdentity() async {
+    final database = await _openDatabase();
+    final transaction = database.transaction(
+      _settingsStoreName,
+      idbModeReadOnly,
+    );
+    final stored = await transaction
+        .objectStore(_settingsStoreName)
+        .getObject(_identityKey);
+    await transaction.completed;
+    if (stored == null) return null;
+    return KioskIdentity.fromJson(Map<String, Object?>.from(stored as Map));
+  }
+
+  @override
+  Future<void> saveKioskIdentity(KioskIdentity identity) async {
+    final database = await _openDatabase();
+    final transaction = database.transaction(
+      _settingsStoreName,
+      idbModeReadWrite,
+    );
+    await transaction.objectStore(_settingsStoreName).put({
+      'key': _identityKey,
+      ...identity.toJson(),
+    });
+    await transaction.completed;
   }
 
   @override
@@ -92,6 +128,18 @@ class IndexedDbInterestSubmissionRepository
             .toList()
           ..sort((a, b) => a.localIndex.compareTo(b.localIndex));
     return List.unmodifiable(records);
+  }
+
+  @override
+  Future<RegistrationDeletionResult> deleteRecord(String sessionId) async {
+    final database = await _openDatabase();
+    final transaction = database.transaction(_storeName, idbModeReadWrite);
+    await transaction.objectStore(_storeName).delete(sessionId);
+    await transaction.completed;
+    return const RegistrationDeletionResult(
+      deletedLocally: true,
+      deletedFromServer: false,
+    );
   }
 
   @override

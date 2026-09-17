@@ -70,4 +70,36 @@ void main() {
     expect(controller.hasActiveSession, isFalse);
     expect(controller.nextSessionId, 'session-2');
   });
+
+  test('aplica el origen actualizado solamente a las sesiones nuevas', () {
+    final times = [
+      DateTime(2026, 9, 15, 9),
+      DateTime(2026, 9, 15, 10),
+    ].iterator;
+    final ids = ['session-1', 'session-2'].iterator;
+    final controller = RegistrationSessionController(
+      clock: () {
+        times.moveNext();
+        return times.current;
+      },
+      idGenerator: () {
+        ids.moveNext();
+        return ids.current;
+      },
+    );
+    addTearDown(controller.dispose);
+
+    final current = controller.begin();
+    controller.updateOrigin(
+      kioskName: 'Recepción norte',
+      eventName: 'Expo Manufactura 2026',
+    );
+
+    expect(current.kioskId, 'kiosco-gpa-01');
+    expect(current.eventId, 'evento-gpa');
+    controller.resetForNextVisitor();
+    final next = controller.begin();
+    expect(next.kioskId, 'Recepción norte');
+    expect(next.eventId, 'Expo Manufactura 2026');
+  });
 }

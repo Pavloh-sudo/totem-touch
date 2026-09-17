@@ -7,6 +7,7 @@ import '../../core/animations/app_motion.dart';
 import '../../core/audio/sound_controller.dart';
 import '../../core/audio/sound_effect.dart';
 import '../../core/configuration/kiosk_configuration.dart';
+import '../../core/layout/kiosk_layout.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
@@ -251,6 +252,7 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
     final style = _GpaButtonStyle.resolve(
       widget.variant,
       widget.state,
@@ -258,7 +260,9 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
     );
     final duration = _visuallyPressed ? AppMotion.touchDown : AppMotion.touchUp;
     final height = widget.variant == _GpaButtonVariant.icon
-        ? KioskConfiguration.iconControlSize
+        ? compact
+              ? KioskConfiguration.minimumTouchTarget
+              : KioskConfiguration.iconControlSize
         : widget.height;
     final width = widget.variant == _GpaButtonVariant.icon ? height : null;
     final radius = BorderRadius.circular(
@@ -272,11 +276,12 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
       variant: widget.variant,
       foregroundColor: style.foreground,
       trailingIcon: widget.trailingIcon,
+      compact: compact,
     );
     content = Padding(
       padding: widget.variant == _GpaButtonVariant.icon
           ? EdgeInsets.zero
-          : const EdgeInsets.symmetric(horizontal: 28),
+          : EdgeInsets.symmetric(horizontal: compact ? 10 : 28),
       child: content,
     );
 
@@ -368,6 +373,7 @@ class _ButtonContent extends StatelessWidget {
     required this.variant,
     required this.foregroundColor,
     required this.trailingIcon,
+    required this.compact,
   });
 
   final String label;
@@ -376,6 +382,7 @@ class _ButtonContent extends StatelessWidget {
   final _GpaButtonVariant variant;
   final Color foregroundColor;
   final bool trailingIcon;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +405,7 @@ class _ButtonContent extends StatelessWidget {
 
     final iconWidget = resolvedIcon == null
         ? null
-        : Icon(resolvedIcon, color: foregroundColor, size: 24);
+        : Icon(resolvedIcon, color: foregroundColor, size: compact ? 21 : 24);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -406,18 +413,21 @@ class _ButtonContent extends StatelessWidget {
       children: [
         if (iconWidget != null && !trailingIcon) ...[
           iconWidget,
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 6 : 12),
         ],
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.button.copyWith(color: foregroundColor),
+            style: AppTypography.button.copyWith(
+              color: foregroundColor,
+              fontSize: compact ? 15 : null,
+            ),
           ),
         ),
         if (iconWidget != null && trailingIcon) ...[
-          const SizedBox(width: 12),
+          SizedBox(width: compact ? 6 : 12),
           iconWidget,
         ],
       ],

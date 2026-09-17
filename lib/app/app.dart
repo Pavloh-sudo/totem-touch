@@ -44,6 +44,7 @@ class _KioscoGpaAppState extends State<KioscoGpaApp> {
         initialRoute: AppRouter.attract,
         builder: (context, child) => AppPreloader(
           repository: _interestRepository,
+          sessionController: _sessionController,
           child: child ?? const SizedBox.shrink(),
         ),
         onGenerateRoute: (settings) => AppRouter.onGenerateRoute(

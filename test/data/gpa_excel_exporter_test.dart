@@ -77,6 +77,14 @@ void main() {
       TextCellValue('Necesito una demostración en planta.'),
     );
     expect(
+      workbook['Registros'].cell(CellIndex.indexByString('Q6')).value,
+      TextCellValue('kiosco-prueba'),
+    );
+    expect(
+      workbook['Registros'].cell(CellIndex.indexByString('R6')).value,
+      TextCellValue('evento-prueba'),
+    );
+    expect(
       workbook['Intereses'].cell(CellIndex.indexByString('E5')).value,
       TextCellValue('Área principal'),
     );

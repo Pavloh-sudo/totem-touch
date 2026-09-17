@@ -128,19 +128,10 @@ abstract final class AppRouter {
         );
       },
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final progress = CurvedAnimation(
-          parent: animation,
-          curve: AppMotion.standardCurve,
-        );
-        return FadeTransition(
-          opacity: progress,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 14 / 768),
-              end: Offset.zero,
-            ).animate(progress),
-            child: child,
-          ),
+        return _PremiumScreenTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          child: child,
         );
       },
     );
@@ -173,19 +164,10 @@ abstract final class AppRouter {
         );
       },
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final progress = CurvedAnimation(
-          parent: animation,
-          curve: AppMotion.standardCurve,
-        );
-        return FadeTransition(
-          opacity: progress,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.015, 0),
-              end: Offset.zero,
-            ).animate(progress),
-            child: child,
-          ),
+        return _PremiumScreenTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          child: child,
         );
       },
     );
@@ -217,16 +199,10 @@ abstract final class AppRouter {
         );
       },
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final progress = CurvedAnimation(
-          parent: animation,
-          curve: AppMotion.standardCurve,
-        );
-        return FadeTransition(
-          opacity: progress,
-          child: ScaleTransition(
-            scale: Tween(begin: 0.98, end: 1.0).animate(progress),
-            child: child,
-          ),
+        return _PremiumScreenTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          child: child,
         );
       },
     );
@@ -249,16 +225,17 @@ abstract final class AppRouter {
           child: AdminScreen(
             repository: repository,
             exporter: const GpaExcelExporter(),
+            sessionController: RegistrationSessionScope.of(context),
             onBack: () => Navigator.of(context).pop(),
           ),
         );
       },
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final progress = CurvedAnimation(
-          parent: animation,
-          curve: AppMotion.standardCurve,
+        return _PremiumScreenTransition(
+          animation: animation,
+          secondaryAnimation: secondaryAnimation,
+          child: child,
         );
-        return FadeTransition(opacity: progress, child: child);
       },
     );
   }
@@ -299,7 +276,7 @@ class _AttractExitTransition extends StatelessWidget {
         AppMotion.attractToRegistration.inMilliseconds;
     final progress = CurvedAnimation(
       parent: animation,
-      curve: Interval(0, exitEnd, curve: Curves.easeOutCubic),
+      curve: Interval(0, exitEnd, curve: AppMotion.screenExitCurve),
     );
 
     return AnimatedBuilder(
@@ -342,7 +319,7 @@ class _RegistrationEnterTransition extends StatelessWidget {
         routeMilliseconds;
     final progress = CurvedAnimation(
       parent: animation,
-      curve: Interval(entryStart, entryEnd, curve: Curves.easeOutCubic),
+      curve: Interval(entryStart, entryEnd, curve: AppMotion.screenCurve),
     );
 
     return AnimatedBuilder(
@@ -355,6 +332,55 @@ class _RegistrationEnterTransition extends StatelessWidget {
           child: Transform.translate(
             offset: Offset(0, 14 * (1 - progress.value)),
             child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PremiumScreenTransition extends StatelessWidget {
+  const _PremiumScreenTransition({
+    required this.animation,
+    required this.secondaryAnimation,
+    required this.child,
+  });
+
+  final Animation<double> animation;
+  final Animation<double> secondaryAnimation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final entrance = CurvedAnimation(
+      parent: animation,
+      curve: AppMotion.screenCurve,
+      reverseCurve: AppMotion.screenExitCurve,
+    );
+    final covered = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: AppMotion.screenExitCurve,
+      reverseCurve: AppMotion.screenCurve,
+    );
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([entrance, covered]),
+      child: child,
+      builder: (context, child) {
+        final enterProgress = entrance.value;
+        final coverProgress = covered.value;
+        final opacity = (enterProgress * (1 - (0.10 * coverProgress))).clamp(
+          0.0,
+          1.0,
+        );
+        final horizontalOffset =
+            (14 * (1 - enterProgress)) - (5 * coverProgress);
+
+        return Opacity(
+          opacity: opacity,
+          child: Transform.translate(
+            offset: Offset(horizontalOffset, 0),
+            child: RepaintBoundary(child: child),
           ),
         );
       },

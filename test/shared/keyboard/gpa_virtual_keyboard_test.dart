@@ -118,6 +118,36 @@ void main() {
     expect(engine.playCalls.last.$2, closeTo(0.135, 0.0001));
   });
 
+  testWidgets('texto permite cambiar a números y volver a letras', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GpaVirtualKeyboard(
+            visible: true,
+            layout: GpaKeyboardLayout.text,
+            onText: (_) {},
+            onBackspace: () {},
+            onDone: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('123'), findsOneWidget);
+    await tester.tap(find.text('123'));
+    await tester.pump();
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('ABC'), findsOneWidget);
+    expect(find.text('@'), findsOneWidget);
+
+    await tester.tap(find.text('ABC'));
+    await tester.pump();
+    expect(find.text('Q'), findsOneWidget);
+    expect(find.text('123'), findsOneWidget);
+  });
+
   testWidgets('backspace repite después de mantenerlo 450 ms', (tester) async {
     final engine = FakeSoundPlaybackEngine();
     final controller = SoundController(engine: engine);

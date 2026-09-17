@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/kiosk_shell.dart';
 import '../../../core/animations/app_motion.dart';
 import '../../../core/audio/sound_controller.dart';
 import '../../../core/audio/sound_effect.dart';
+import '../../../core/layout/kiosk_layout.dart';
 import '../../../core/session/registration_session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
@@ -49,6 +51,28 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
   bool _saving = false;
   bool _saveFailed = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _messageController.addListener(_handleMessageChanged);
+    _messageFocus.addListener(_handleMessageFocus);
+  }
+
+  void _handleMessageChanged() {
+    if (!mounted) return;
+    setState(() => _saveFailed = false);
+  }
+
+  void _handleMessageFocus() {
+    if (!mounted || !_messageFocus.hasFocus || _saving) return;
+    if (!_keyboardVisible) {
+      setState(() {
+        _keyboardVisible = true;
+        _saveFailed = false;
+      });
+    }
+  }
+
   void _showKeyboard() {
     if (_saving || _keyboardVisible) return;
     setState(() {
@@ -65,35 +89,43 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
   }
 
   void _write(String value) {
-    if (_messageController.text.length + value.length > _maximumLength) return;
+    final current = _messageController.value;
+    final selection = current.selection.isValid
+        ? current.selection
+        : TextSelection.collapsed(offset: current.text.length);
+    final start = selection.start.clamp(0, current.text.length);
+    final end = selection.end.clamp(0, current.text.length);
+    final nextLength = current.text.length - (end - start) + value.length;
+    if (nextLength > _maximumLength) return;
     var nextValue = value;
     if (value.length == 1 &&
         (value == value.toLowerCase()) &&
-        (_messageController.text.isEmpty ||
-            _messageController.text.endsWith('. '))) {
+        (start == 0 || current.text.substring(0, start).endsWith('. '))) {
       nextValue = value.toUpperCase();
     }
-    setState(() {
-      _messageController.text += nextValue;
-      _messageController.selection = TextSelection.collapsed(
-        offset: _messageController.text.length,
-      );
-      _saveFailed = false;
-    });
+    final text = current.text.replaceRange(start, end, nextValue);
+    _messageController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: start + nextValue.length),
+    );
+    _messageFocus.requestFocus();
   }
 
   void _backspace() {
-    if (_messageController.text.isEmpty) return;
-    setState(() {
-      _messageController.text = _messageController.text.substring(
-        0,
-        _messageController.text.length - 1,
-      );
-      _messageController.selection = TextSelection.collapsed(
-        offset: _messageController.text.length,
-      );
-      _saveFailed = false;
-    });
+    final current = _messageController.value;
+    if (current.text.isEmpty) return;
+    final selection = current.selection.isValid
+        ? current.selection
+        : TextSelection.collapsed(offset: current.text.length);
+    final start = selection.start.clamp(0, current.text.length);
+    final end = selection.end.clamp(0, current.text.length);
+    final removeStart = start == end ? (start - 1).clamp(0, start) : start;
+    final text = current.text.replaceRange(removeStart, end, '');
+    _messageController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: removeStart),
+    );
+    _messageFocus.requestFocus();
   }
 
   void _finish({required bool omitMessage}) {
@@ -140,6 +172,142 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final compact = KioskLayoutScope.of(context).isCompact;
+    final content = Column(
+      mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Text(
+          '¿Quieres compartirnos algo más?',
+          style: AppTypography.screenTitle.copyWith(
+            fontSize: compact ? 29 : null,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          'Si hay algo más que debamos saber, puedes escribirlo aquí. '
+          'Este paso es opcional.',
+          style: AppTypography.body.copyWith(fontSize: compact ? 16 : null),
+        ),
+        const SizedBox(height: 16),
+        AnimatedContainer(
+          duration: AppMotion.keyboardShow,
+          curve: AppMotion.standardCurve,
+          height: _keyboardVisible ? 132 : 190,
+          child: _AdditionalMessageField(
+            controller: _messageController,
+            focusNode: _messageFocus,
+            maximumLength: _maximumLength,
+            onTap: _showKeyboard,
+          ),
+        ),
+        AnimatedSize(
+          duration: AppMotion.fast,
+          child: _saveFailed
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline_rounded,
+                        color: AppColors.gpaCrimson,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'No pudimos guardar el registro. Inténtalo nuevamente.',
+                          style: AppTypography.auxiliary.copyWith(
+                            color: AppColors.gpaCrimson,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        if (compact) const SizedBox(height: 18) else const Spacer(),
+        if (compact) ...[
+          Row(
+            children: [
+              Expanded(
+                child: GpaSecondaryButton(
+                  label: 'Volver',
+                  icon: Icons.arrow_back_rounded,
+                  height: 58,
+                  sound: SoundEffect.back,
+                  onPressed: _saving ? null : widget.onBack,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: GpaSecondaryButton(
+                  label: 'Omitir',
+                  height: 58,
+                  onPressed: _saving ? null : () => _finish(omitMessage: true),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: GpaPrimaryButton(
+              label: _saving ? 'Guardando' : 'Finalizar',
+              icon: Icons.check_rounded,
+              trailingIcon: true,
+              height: 58,
+              state: _saving ? GpaButtonState.loading : GpaButtonState.normal,
+              sound: SoundEffect.selection,
+              onPressed: _saving ? null : () => _finish(omitMessage: false),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ] else
+          Row(
+            children: [
+              SizedBox(
+                width: 170,
+                child: GpaSecondaryButton(
+                  label: 'Volver',
+                  icon: Icons.arrow_back_rounded,
+                  height: 64,
+                  sound: SoundEffect.back,
+                  onPressed: _saving ? null : widget.onBack,
+                ),
+              ),
+              const Spacer(),
+              SizedBox(
+                width: 170,
+                child: GpaSecondaryButton(
+                  label: 'Omitir',
+                  height: 64,
+                  onPressed: _saving ? null : () => _finish(omitMessage: true),
+                ),
+              ),
+              const SizedBox(width: 14),
+              SizedBox(
+                width: 220,
+                child: GpaPrimaryButton(
+                  label: _saving ? 'Guardando' : 'Finalizar',
+                  icon: Icons.check_rounded,
+                  trailingIcon: true,
+                  height: 64,
+                  state: _saving
+                      ? GpaButtonState.loading
+                      : GpaButtonState.normal,
+                  sound: SoundEffect.selection,
+                  onPressed: _saving ? null : () => _finish(omitMessage: false),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+
     return KioskShell(
       progressStage: KioskProgressStage.detail,
       onSessionExpired: widget.onSessionExpired,
@@ -152,102 +320,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
       child: Column(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 8),
-                Text(
-                  '¿Quieres compartirnos algo más?',
-                  style: AppTypography.screenTitle,
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  'Si hay algo más que debamos saber, puedes escribirlo aquí. '
-                  'Este paso es opcional.',
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: 16),
-                AnimatedContainer(
-                  duration: AppMotion.keyboardShow,
-                  curve: AppMotion.standardCurve,
-                  height: _keyboardVisible ? 132 : 190,
-                  child: _AdditionalMessageField(
-                    controller: _messageController,
-                    focusNode: _messageFocus,
-                    maximumLength: _maximumLength,
-                    onTap: _showKeyboard,
-                  ),
-                ),
-                AnimatedSize(
-                  duration: AppMotion.fast,
-                  child: _saveFailed
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.info_outline_rounded,
-                                color: AppColors.gpaCrimson,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'No pudimos guardar el registro. Inténtalo nuevamente.',
-                                style: AppTypography.auxiliary.copyWith(
-                                  color: AppColors.gpaCrimson,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 170,
-                      child: GpaSecondaryButton(
-                        label: 'Volver',
-                        icon: Icons.arrow_back_rounded,
-                        height: 64,
-                        sound: SoundEffect.back,
-                        onPressed: _saving ? null : widget.onBack,
-                      ),
-                    ),
-                    const Spacer(),
-                    SizedBox(
-                      width: 170,
-                      child: GpaSecondaryButton(
-                        label: 'Omitir',
-                        height: 64,
-                        onPressed: _saving
-                            ? null
-                            : () => _finish(omitMessage: true),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    SizedBox(
-                      width: 220,
-                      child: GpaPrimaryButton(
-                        label: _saving ? 'Guardando' : 'Finalizar',
-                        icon: Icons.check_rounded,
-                        trailingIcon: true,
-                        height: 64,
-                        state: _saving
-                            ? GpaButtonState.loading
-                            : GpaButtonState.normal,
-                        sound: SoundEffect.selection,
-                        onPressed: _saving
-                            ? null
-                            : () => _finish(omitMessage: false),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            child: compact ? SingleChildScrollView(child: content) : content,
           ),
           GpaVirtualKeyboard(
             visible: _keyboardVisible,
@@ -263,8 +336,12 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
 
   @override
   void dispose() {
-    _messageController.dispose();
-    _messageFocus.dispose();
+    _messageController
+      ..removeListener(_handleMessageChanged)
+      ..dispose();
+    _messageFocus
+      ..removeListener(_handleMessageFocus)
+      ..dispose();
     super.dispose();
   }
 }
@@ -288,57 +365,55 @@ class _AdditionalMessageField extends StatelessWidget {
     return Semantics(
       textField: true,
       label: 'Mensaje adicional opcional',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          key: const ValueKey('additional-message-field'),
-          duration: AppMotion.fieldFocus,
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-          decoration: AppSurfaces.card(selected: focused),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Mensaje (opcional)',
-                style: AppTypography.auxiliary.copyWith(
-                  color: focused ? AppColors.gpaCrimson : AppColors.graphite,
-                  fontWeight: FontWeight.w600,
-                ),
+      child: AnimatedContainer(
+        key: const ValueKey('additional-message-field'),
+        duration: AppMotion.fieldFocus,
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+        decoration: AppSurfaces.card(selected: focused),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Mensaje (opcional)',
+              style: AppTypography.auxiliary.copyWith(
+                color: focused ? AppColors.gpaCrimson : AppColors.graphite,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: IgnorePointer(
-                  child: TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    readOnly: true,
-                    showCursor: focused,
-                    maxLines: null,
-                    expands: true,
-                    textAlignVertical: TextAlignVertical.top,
-                    style: AppTypography.field,
-                    decoration: InputDecoration(
-                      hintText:
-                          'Escribe aquí cualquier comentario o necesidad específica…',
-                      hintStyle: AppTypography.field.copyWith(
-                        color: AppColors.steel,
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
-                    ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                focusNode: focusNode,
+                onTap: onTap,
+                maxLines: null,
+                expands: true,
+                textInputAction: TextInputAction.newline,
+                keyboardType: TextInputType.multiline,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(maximumLength),
+                ],
+                textAlignVertical: TextAlignVertical.top,
+                style: AppTypography.field,
+                decoration: InputDecoration(
+                  hintText:
+                      'Escribe aquí cualquier comentario o necesidad específica…',
+                  hintStyle: AppTypography.field.copyWith(
+                    color: AppColors.steel,
                   ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
                 ),
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  '${controller.text.length}/$maximumLength',
-                  style: AppTypography.auxiliary.copyWith(fontSize: 12),
-                ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                '${controller.text.length}/$maximumLength',
+                style: AppTypography.auxiliary.copyWith(fontSize: 12),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

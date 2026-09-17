@@ -45,17 +45,73 @@ void main() {
       expect(await repository.checkStorage(), isTrue);
       expect(await repository.checkServer(), isTrue);
 
-      await repository.clearAll();
+      final deletion = await repository.deleteRecord(_session().sessionId);
       summary = await repository.getSummary();
       expect(summary.total, 0);
+      expect(remote.deletedIds, [_session().sessionId]);
+      expect(deletion.deletedEverywhere, isTrue);
     },
   );
+
+  test('borra localmente aunque el servidor no tenga conexión', () async {
+    final local = IndexedDbInterestSubmissionRepository(
+      factory: idbFactoryMemory,
+      databaseName:
+          'gpa-delete-offline-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+    );
+    final remote = _OfflineDeleteRemote();
+    final repository = SyncingInterestSubmissionRepository(
+      local: local,
+      remote: remote,
+      syncInterval: const Duration(days: 1),
+    );
+    addTearDown(repository.dispose);
+    await repository.initialize();
+
+    await repository.save(_session());
+    await repository.synchronize();
+
+    final deletion = await repository.deleteRecord(_session().sessionId);
+    final summary = await repository.getSummary();
+
+    expect(summary.total, 0);
+    expect(deletion.deletedLocally, isTrue);
+    expect(deletion.deletedFromServer, isFalse);
+    expect(deletion.deletedEverywhere, isFalse);
+  });
+
+  test('borra localmente si falta eliminar.php en el servidor', () async {
+    final local = IndexedDbInterestSubmissionRepository(
+      factory: idbFactoryMemory,
+      databaseName:
+          'gpa-delete-404-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+    );
+    final remote = _DeleteNotFoundRemote();
+    final repository = SyncingInterestSubmissionRepository(
+      local: local,
+      remote: remote,
+      syncInterval: const Duration(days: 1),
+    );
+    addTearDown(repository.dispose);
+    await repository.initialize();
+
+    await repository.save(_session());
+    await repository.synchronize();
+
+    final deletion = await repository.deleteRecord(_session().sessionId);
+
+    expect(remote.deletionAttempts, 1);
+    expect((await repository.getSummary()).total, 0);
+    expect(deletion.deletedLocally, isTrue);
+    expect(deletion.deletedFromServer, isFalse);
+  });
 }
 
 class _ControlledRemote implements RegistrationRemoteGateway {
   final started = Completer<void>();
   final release = Completer<void>();
   final submittedIds = <String>[];
+  final deletedIds = <String>[];
 
   @override
   Future<void> submit(RegistrationSession session) async {
@@ -65,12 +121,55 @@ class _ControlledRemote implements RegistrationRemoteGateway {
   }
 
   @override
+  Future<void> deleteRecord(String sessionId) async {
+    deletedIds.add(sessionId);
+  }
+
+  @override
   Future<bool> isAvailable() async => true;
 
   @override
   void close() {
     if (!release.isCompleted) release.complete();
   }
+}
+
+class _OfflineDeleteRemote implements RegistrationRemoteGateway {
+  @override
+  Future<void> submit(RegistrationSession session) async {}
+
+  @override
+  Future<void> deleteRecord(String sessionId) {
+    throw const RegistrationApiException('Sin conexión.');
+  }
+
+  @override
+  Future<bool> isAvailable() async => false;
+
+  @override
+  void close() {}
+}
+
+class _DeleteNotFoundRemote implements RegistrationRemoteGateway {
+  int deletionAttempts = 0;
+
+  @override
+  Future<void> submit(RegistrationSession session) async {}
+
+  @override
+  Future<void> deleteRecord(String sessionId) {
+    deletionAttempts++;
+    throw const RegistrationApiException(
+      'No se encontró eliminar.php.',
+      statusCode: 404,
+    );
+  }
+
+  @override
+  Future<bool> isAvailable() async => true;
+
+  @override
+  void close() {}
 }
 
 RegistrationSession _session() {
