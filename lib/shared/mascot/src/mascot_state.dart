@@ -1,16 +1,16 @@
-part of '../gp_mascot.dart';
+part of '../mascot.dart';
 
-class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
+class _MascotState extends State<Mascot> with TickerProviderStateMixin {
   late final AnimationController _breathingController;
   late final AnimationController _entranceController;
   late final AnimationController _reactionController;
   late final AnimationController _headController;
   late final CurvedAnimation _entranceAnimation;
   late final Listenable _motionListenable;
-  late final _GpMascotRandom _random;
+  late final _MascotRandom _random;
 
   late Widget _artwork;
-  late _GpMascotCapabilities _capabilities;
+  late _MascotCapabilities _capabilities;
   Animation<double> _headAngle = const AlwaysStoppedAnimation(0);
 
   Timer? _blinkScheduleTimer;
@@ -28,17 +28,17 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _random = _GpMascotRandom();
+    _random = _MascotRandom();
     _artwork = _resolveArtwork();
-    _capabilities = _GpMascotCapabilities.fromArtwork(_artwork);
+    _capabilities = _MascotCapabilities.fromArtwork(_artwork);
 
     _breathingController = AnimationController(
       vsync: this,
-      duration: _GpMascotTiming.breathing,
+      duration: _MascotTiming.breathing,
     );
     _entranceController = AnimationController(
       vsync: this,
-      duration: _GpMascotTiming.entrance,
+      duration: _MascotTiming.entrance,
     );
     _reactionController = AnimationController(vsync: this);
     _headController = AnimationController(vsync: this);
@@ -82,13 +82,13 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
   }
 
   @override
-  void didUpdateWidget(covariant GpMascot oldWidget) {
+  void didUpdateWidget(covariant Mascot oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.artwork != widget.artwork ||
         oldWidget.mascotContext != widget.mascotContext) {
       _artwork = _resolveArtwork();
-      _capabilities = _GpMascotCapabilities.fromArtwork(_artwork);
+      _capabilities = _MascotCapabilities.fromArtwork(_artwork);
       _cancelBlinkTimers();
       _cancelHeadMotion();
     }
@@ -104,7 +104,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
   }
 
   Widget _resolveArtwork() {
-    return widget.artwork ?? _GpAssetRig.artworkFor(widget.mascotContext);
+    return widget.artwork ?? _AssetRig.artworkFor(widget.mascotContext);
   }
 
   void _synchronizeActivity() {
@@ -128,7 +128,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
       _settleReactionWithoutMotion();
       _cancelHeadMotion();
     } else if (widget.enableIdleMotion) {
-      if (widget.state != GpMascotState.idle &&
+      if (widget.state != MascotState.idle &&
           !_reactionController.isAnimating &&
           !_reactionController.isCompleted) {
         _reactionController.forward();
@@ -151,7 +151,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
     _cancelHeadMotion();
     _reactionController.stop();
 
-    if (widget.state == GpMascotState.idle) {
+    if (widget.state == MascotState.idle) {
       _reactionController.value = 0;
       _synchronizeHeadMotion();
       return;
@@ -163,14 +163,14 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
     }
 
     _reactionController
-      ..duration = _GpMascotTiming.reaction(widget.state)
+      ..duration = _MascotTiming.reaction(widget.state)
       ..forward(from: 0);
   }
 
   void _settleReactionWithoutMotion() {
     _reactionController
       ..stop()
-      ..value = widget.state == GpMascotState.idle ? 0 : 1;
+      ..value = widget.state == MascotState.idle ? 0 : 1;
   }
 
   void _onReactionStatusChanged(AnimationStatus status) {
@@ -180,7 +180,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
   }
 
   bool get _isVisuallyIdle {
-    return widget.state == GpMascotState.idle ||
+    return widget.state == MascotState.idle ||
         (widget.state.isOneShot && _reactionController.isCompleted);
   }
 
@@ -199,7 +199,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
   bool get _canBlink {
     return _tickersEnabled &&
         _capabilities.supportsBlink &&
-        widget.state != GpMascotState.error;
+        widget.state != MascotState.error;
   }
 
   void _scheduleNextBlink() {
@@ -315,11 +315,11 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
     if (!widget.enableIdleMotion || _reduceMotion) return 0;
     if (_isVisuallyIdle) return 1;
     return switch (widget.state) {
-      GpMascotState.thinking => 0.45,
-      GpMascotState.guide => 0.55,
-      GpMascotState.wave || GpMascotState.celebrate => 0.2,
-      GpMascotState.error => 0,
-      GpMascotState.idle => 1,
+      MascotState.thinking => 0.45,
+      MascotState.guide => 0.55,
+      MascotState.wave || MascotState.celebrate => 0.2,
+      MascotState.error => 0,
+      MascotState.idle => 1,
     };
   }
 
@@ -329,7 +329,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
 
   Widget _buildArtwork(double breathingPulse) {
     final artwork = _artwork;
-    if (artwork case _GpArtworkLayers layers) {
+    if (artwork case _ArtworkLayers layers) {
       return layers.animated(
         state: widget.state,
         reactionProgress: _reactionController.value,
@@ -349,11 +349,11 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
       image: true,
       label: widget.state.semanticsLabel,
       child: SizedBox(
-        key: const ValueKey('gp-mascot-frame'),
+        key: const ValueKey('mascot-mascot-frame'),
         width: widget.size,
         height: widget.size,
         child: AnimatedContainer(
-          duration: _GpMascotTiming.contextChange,
+          duration: _MascotTiming.contextChange,
           curve: Curves.easeOutCubic,
           alignment: widget.alignment,
           decoration: BoxDecoration(
@@ -393,7 +393,7 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
                 final angle = pose.rotationDegrees * math.pi / 180;
 
                 return Opacity(
-                  key: const ValueKey('gp-entrance-opacity'),
+                  key: const ValueKey('mascot-entrance-opacity'),
                   opacity: entrance,
                   child: Transform.translate(
                     offset: Offset(pose.translateX, translateY),
@@ -404,12 +404,12 @@ class _GpMascotState extends State<GpMascot> with TickerProviderStateMixin {
                         scale: scale,
                         alignment: widget.alignment,
                         child: AnimatedSwitcher(
-                          duration: _GpMascotTiming.contextChange,
+                          duration: _MascotTiming.contextChange,
                           switchInCurve: Curves.easeOutCubic,
                           switchOutCurve: Curves.easeOutCubic,
                           child: KeyedSubtree(
                             key: ValueKey(
-                              'gp-context-${widget.mascotContext.name}',
+                              'mascot-context-${widget.mascotContext.name}',
                             ),
                             child: _buildArtwork(breathingPulse),
                           ),

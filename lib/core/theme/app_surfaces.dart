@@ -13,7 +13,7 @@ abstract final class AppSurfaces {
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
         color: selected
-            ? AppColors.gpaCrimson
+            ? AppColors.brandPrimary
             : AppColors.steel.withValues(alpha: 0.18),
         width: selected ? 1.5 : 1,
       ),

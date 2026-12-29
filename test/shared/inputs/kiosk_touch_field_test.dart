@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/shared/inputs/gpa_touch_field.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/shared/inputs/kiosk_touch_field.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -28,7 +28,7 @@ void main() {
             builder: (context, setState) {
               update = setState;
               return Scaffold(
-                body: GpaTouchField(
+                body: KioskTouchField(
                   controller: textController,
                   focusNode: focusNode,
                   label: 'Correo electrónico',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/area_colors.dart';
-import '../../../../shared/mascot/gp_mascot.dart';
+import '../../../../shared/mascot/mascot.dart';
 import '../../domain/interest_node.dart';
 
 extension InterestNodeVisuals on InterestNode {
@@ -79,15 +79,15 @@ extension InterestIllustrationVisuals on InterestIllustration {
 }
 
 extension InterestMascotOutfitVisuals on InterestMascotOutfit? {
-  GpMascotContext get context {
+  MascotContext get context {
     return switch (this) {
-      InterestMascotOutfit.robotics => GpMascotContext.robotics,
-      InterestMascotOutfit.cutting => GpMascotContext.cutting,
-      InterestMascotOutfit.manufacturing => GpMascotContext.manufacturing,
-      InterestMascotOutfit.machinery => GpMascotContext.machinery,
-      InterestMascotOutfit.software => GpMascotContext.software,
-      InterestMascotOutfit.careers => GpMascotContext.careers,
-      null => GpMascotContext.defaultOutfit,
+      InterestMascotOutfit.robotics => MascotContext.robotics,
+      InterestMascotOutfit.cutting => MascotContext.cutting,
+      InterestMascotOutfit.manufacturing => MascotContext.manufacturing,
+      InterestMascotOutfit.machinery => MascotContext.machinery,
+      InterestMascotOutfit.software => MascotContext.software,
+      InterestMascotOutfit.careers => MascotContext.careers,
+      null => MascotContext.defaultOutfit,
     };
   }
 }

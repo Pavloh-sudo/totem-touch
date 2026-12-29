@@ -10,8 +10,8 @@ import '../core/layout/kiosk_layout.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_surfaces.dart';
 import '../core/theme/app_typography.dart';
-import '../shared/buttons/gpa_buttons.dart';
-import '../shared/feedback/gpa_progress_indicator.dart';
+import '../shared/buttons/kiosk_buttons.dart';
+import '../shared/feedback/kiosk_progress_indicator.dart';
 import '../shared/widgets/technical_background.dart';
 import 'kiosk_header.dart';
 
@@ -298,12 +298,12 @@ class _InactivityWarningOverlay extends StatelessWidget {
               width: 62,
               height: 62,
               decoration: BoxDecoration(
-                color: AppColors.gpaCrimson.withValues(alpha: 0.10),
+                color: AppColors.brandPrimary.withValues(alpha: 0.10),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.privacy_tip_outlined,
-                color: AppColors.gpaCrimson,
+                color: AppColors.brandPrimary,
                 size: 31,
               ),
             ),
@@ -320,13 +320,13 @@ class _InactivityWarningOverlay extends StatelessWidget {
               '$seconds s',
               key: const ValueKey('inactivity-warning-countdown'),
               style: AppTypography.subtitle.copyWith(
-                color: AppColors.gpaCrimson,
+                color: AppColors.brandPrimary,
               ),
             ),
             const SizedBox(height: 20),
             SizedBox(
               width: 220,
-              child: GpaPrimaryButton(
+              child: KioskPrimaryButton(
                 label: 'Continuar',
                 onPressed: onContinue,
               ),

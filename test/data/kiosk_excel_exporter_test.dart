@@ -5,20 +5,20 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:excel_community/excel_community.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/data/export/gpa_excel_exporter.dart';
-import 'package:kiosco_gpa/data/models/registration_session.dart';
-import 'package:kiosco_gpa/data/models/stored_registration.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/data/export/kiosk_excel_exporter.dart';
+import 'package:kiosco_demo/data/models/registration_session.dart';
+import 'package:kiosco_demo/data/models/stored_registration.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
 
 void main() {
   test('genera las tres hojas con logo, filtros y resumen', () {
     final logoBytes = Uint8List.fromList(
-      File('assets/branding/gpa_logo.png').readAsBytesSync(),
+      File('assets/branding/brand_logo.png').readAsBytesSync(),
     );
     final records = [
       _record(
         index: 1,
-        id: 'GPA-20260826-11111111-1111-4111-8111-111111111111',
+        id: 'KIO-20260826-11111111-1111-4111-8111-111111111111',
         path: const ['Robótica & Automatización', 'Automatización con Robots'],
         additionalPaths: const [
           ['Robótica & Automatización', 'Automatización con Cobots'],
@@ -28,12 +28,12 @@ void main() {
       ),
       _record(
         index: 2,
-        id: 'GPA-20260826-22222222-2222-4222-8222-222222222222',
+        id: 'KIO-20260826-22222222-2222-4222-8222-222222222222',
         path: const ['Sistemas de Corte', 'Sistema de Corte con Láser'],
       ),
     ];
 
-    final bytes = const GpaExcelExporter().buildWithLogo(records, logoBytes);
+    final bytes = const KioskExcelExporter().buildWithLogo(records, logoBytes);
     final workbook = Excel.decodeBytes(bytes);
 
     expect(
@@ -173,7 +173,7 @@ void main() {
 
   test('exporta muchos registros sin perder filas ni encabezados', () {
     final logoBytes = Uint8List.fromList(
-      File('assets/branding/gpa_logo.png').readAsBytesSync(),
+      File('assets/branding/brand_logo.png').readAsBytesSync(),
     );
     final records = List.generate(
       250,
@@ -184,7 +184,7 @@ void main() {
       ),
     );
 
-    final bytes = const GpaExcelExporter().buildWithLogo(records, logoBytes);
+    final bytes = const KioskExcelExporter().buildWithLogo(records, logoBytes);
     final workbook = Excel.decodeBytes(bytes);
 
     expect(
@@ -227,7 +227,7 @@ StoredRegistration _record({
       startedAt: completedAt.subtract(const Duration(minutes: 2)),
       personType: VisitorProfile.professional,
       name: 'Persona $index',
-      company: index.isOdd ? '' : 'GPA',
+      company: index.isOdd ? '' : 'Empresa Demo',
       email: 'persona$index@correo.com',
       phone: '1111111111',
       wantsInformation: index.isEven,

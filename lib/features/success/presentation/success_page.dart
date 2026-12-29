@@ -11,8 +11,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/registration_session.dart';
-import '../../../shared/buttons/gpa_buttons.dart';
-import '../../../shared/mascot/gp_mascot.dart';
+import '../../../shared/buttons/kiosk_buttons.dart';
+import '../../../shared/mascot/mascot.dart';
 
 class SuccessPage extends StatefulWidget {
   const SuccessPage({
@@ -119,7 +119,7 @@ class _SuccessPageState extends State<SuccessPage>
         ? 'Registramos tus intereses y podremos compartir contigo información '
               'relacionada con las áreas que elegiste.'
         : 'Tu registro quedó completo. Gracias por contarnos qué te interesa '
-              'de Grupo GPA.';
+              'de la Empresa Demo.';
 
     if (layout.isCompact) {
       return Stack(
@@ -149,10 +149,10 @@ class _SuccessPageState extends State<SuccessPage>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Center(
-                        child: GpMascot(
+                        child: Mascot(
                           key: const ValueKey('success-mascot'),
                           size: constraints.maxHeight < 650 ? 150 : 190,
-                          state: GpMascotState.celebrate,
+                          state: MascotState.celebrate,
                         ),
                       ),
                       Center(
@@ -189,7 +189,7 @@ class _SuccessPageState extends State<SuccessPage>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Gracias por conectar con GPA',
+                        'Gracias por conectar con Empresa Demo',
                         textAlign: TextAlign.center,
                         style: AppTypography.hero.copyWith(fontSize: 32),
                       ),
@@ -225,7 +225,7 @@ class _SuccessPageState extends State<SuccessPage>
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: AppTypography.label.copyWith(
-                            color: AppColors.gpaCrimson,
+                            color: AppColors.brandPrimary,
                             fontWeight: FontWeight.w600,
                             fontSize: 14,
                           ),
@@ -234,7 +234,7 @@ class _SuccessPageState extends State<SuccessPage>
                       const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
-                        child: GpaSecondaryButton(
+                        child: KioskSecondaryButton(
                           label: 'Finalizar',
                           icon: Icons.arrow_forward_rounded,
                           trailingIcon: true,
@@ -322,7 +322,7 @@ class _SuccessPageState extends State<SuccessPage>
                   ),
                   const SizedBox(height: 22),
                   Text(
-                    'Gracias por conectar con GPA',
+                    'Gracias por conectar con Empresa Demo',
                     style: AppTypography.hero.copyWith(fontSize: 40),
                   ),
                   const SizedBox(height: 10),
@@ -354,7 +354,7 @@ class _SuccessPageState extends State<SuccessPage>
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label.copyWith(
-                        color: AppColors.gpaCrimson,
+                        color: AppColors.brandPrimary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -364,7 +364,7 @@ class _SuccessPageState extends State<SuccessPage>
                     children: [
                       SizedBox(
                         width: 190,
-                        child: GpaSecondaryButton(
+                        child: KioskSecondaryButton(
                           label: 'Finalizar',
                           icon: Icons.arrow_forward_rounded,
                           trailingIcon: true,
@@ -390,10 +390,10 @@ class _SuccessPageState extends State<SuccessPage>
             Expanded(
               flex: 4,
               child: Center(
-                child: GpMascot(
+                child: Mascot(
                   key: const ValueKey('success-mascot'),
                   size: layout.isWide ? 360 : 310,
-                  state: GpMascotState.celebrate,
+                  state: MascotState.celebrate,
                 ),
               ),
             ),
@@ -456,7 +456,7 @@ class _ConfettiPainter extends CustomPainter {
 
   static const _particleCount = 22;
   static const _colors = [
-    AppColors.gpaCrimson,
+    AppColors.brandPrimary,
     AppColors.graphite,
     AppColors.techCyan,
     AppColors.pureWhite,

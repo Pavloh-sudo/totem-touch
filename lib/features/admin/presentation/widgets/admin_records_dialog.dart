@@ -6,7 +6,7 @@ import '../../../../core/theme/app_surfaces.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../data/models/stored_registration.dart';
 import '../../../../data/repositories/interest_submission_repository.dart';
-import '../../../../shared/buttons/gpa_buttons.dart';
+import '../../../../shared/buttons/kiosk_buttons.dart';
 
 class AdminRecordsDialog extends StatefulWidget {
   const AdminRecordsDialog({required this.repository, super.key});
@@ -22,7 +22,7 @@ class _AdminRecordsDialogState extends State<AdminRecordsDialog> {
   late final ScrollController _scrollController;
   String? _deletingId;
   String? _message;
-  Color _messageColor = AppColors.gpaCrimson;
+  Color _messageColor = AppColors.brandPrimary;
   bool _changed = false;
 
   @override
@@ -72,7 +72,7 @@ class _AdminRecordsDialogState extends State<AdminRecordsDialog> {
       if (!mounted) return;
       setState(() {
         _message = 'No se pudo eliminar el registro de este kiosco.';
-        _messageColor = AppColors.gpaCrimson;
+        _messageColor = AppColors.brandPrimary;
       });
     } finally {
       if (mounted) setState(() => _deletingId = null);
@@ -125,7 +125,7 @@ class _AdminRecordsDialogState extends State<AdminRecordsDialog> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    GpaIconButton(
+                    KioskIconButton(
                       key: const ValueKey('close-admin-records'),
                       icon: Icons.close_rounded,
                       semanticLabel: 'Cerrar registros guardados',
@@ -162,7 +162,7 @@ class _AdminRecordsDialogState extends State<AdminRecordsDialog> {
                       if (snapshot.connectionState != ConnectionState.done) {
                         return const Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.gpaCrimson,
+                            color: AppColors.brandPrimary,
                           ),
                         );
                       }
@@ -314,15 +314,15 @@ class _RecordTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          GpaIconButton(
+          KioskIconButton(
             key: ValueKey('delete-record-${session.sessionId}'),
             icon: Icons.delete_outline_rounded,
             semanticLabel: 'Eliminar registro ${record.localIndex}',
             state: deleting
-                ? GpaButtonState.loading
+                ? KioskButtonState.loading
                 : blocked
-                ? GpaButtonState.disabled
-                : GpaButtonState.normal,
+                ? KioskButtonState.disabled
+                : KioskButtonState.normal,
             onPressed: blocked ? null : onDelete,
           ),
         ],
@@ -381,12 +381,12 @@ class _DeleteRecordDialog extends StatelessWidget {
                   width: 72,
                   height: 72,
                   decoration: BoxDecoration(
-                    color: AppColors.gpaCrimson.withValues(alpha: 0.10),
+                    color: AppColors.brandPrimary.withValues(alpha: 0.10),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.delete_forever_rounded,
-                    color: AppColors.gpaCrimson,
+                    color: AppColors.brandPrimary,
                     size: 38,
                   ),
                 ),
@@ -419,12 +419,12 @@ class _DeleteRecordDialog extends StatelessWidget {
                 const SizedBox(height: 20),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final cancel = GpaSecondaryButton(
+                    final cancel = KioskSecondaryButton(
                       label: 'No, conservarlo',
                       height: 56,
                       onPressed: () => Navigator.of(context).pop(false),
                     );
-                    final remove = GpaDangerButton(
+                    final remove = KioskDangerButton(
                       key: const ValueKey('confirm-record-deletion'),
                       label: 'Sí, borrar registro',
                       icon: Icons.delete_forever_rounded,

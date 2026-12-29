@@ -8,7 +8,7 @@ import '../../../core/layout/kiosk_layout.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/buttons/gpa_buttons.dart';
+import '../../../shared/buttons/kiosk_buttons.dart';
 
 class AdminPinDialog extends StatefulWidget {
   const AdminPinDialog({required this.expectedPin, super.key});
@@ -93,7 +93,7 @@ class _AdminPinDialogState extends State<AdminPinDialog> {
                       style: AppTypography.screenTitle.copyWith(fontSize: 28),
                     ),
                   ),
-                  GpaIconButton(
+                  KioskIconButton(
                     icon: Icons.close_rounded,
                     semanticLabel: 'Cerrar',
                     onPressed: () => Navigator.of(context).pop(false),
@@ -116,10 +116,14 @@ class _AdminPinDialogState extends State<AdminPinDialog> {
                     height: 18,
                     margin: const EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
-                      color: filled ? AppColors.gpaCrimson : Colors.transparent,
+                      color: filled
+                          ? AppColors.brandPrimary
+                          : Colors.transparent,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: filled ? AppColors.gpaCrimson : AppColors.steel,
+                        color: filled
+                            ? AppColors.brandPrimary
+                            : AppColors.steel,
                         width: 1.5,
                       ),
                     ),
@@ -133,7 +137,7 @@ class _AdminPinDialogState extends State<AdminPinDialog> {
                     _error ?? '',
                     key: const ValueKey('admin-pin-error'),
                     style: AppTypography.auxiliary.copyWith(
-                      color: AppColors.gpaCrimson,
+                      color: AppColors.brandPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -154,14 +158,14 @@ class _AdminPinDialogState extends State<AdminPinDialog> {
                     final key = keys[index];
                     if (key == null) return const SizedBox.shrink();
                     if (key == 'backspace') {
-                      return GpaSecondaryButton(
+                      return KioskSecondaryButton(
                         label: 'Borrar',
                         icon: Icons.backspace_outlined,
                         onPressed: _removeDigit,
                         height: 58,
                       );
                     }
-                    return GpaSecondaryButton(
+                    return KioskSecondaryButton(
                       label: key,
                       onPressed: () => _addDigit(key),
                       height: 58,

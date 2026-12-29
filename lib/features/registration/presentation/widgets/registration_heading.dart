@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/layout/kiosk_layout.dart';
-import '../../../../shared/mascot/gp_mascot.dart';
+import '../../../../shared/mascot/mascot.dart';
 
 class RegistrationHeading extends StatelessWidget {
   const RegistrationHeading({
@@ -14,7 +14,7 @@ class RegistrationHeading extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final GpMascotState mascotState;
+  final MascotState mascotState;
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +112,7 @@ class RegistrationHeading extends StatelessWidget {
 class _RegistrationCompanion extends StatelessWidget {
   const _RegistrationCompanion({required this.state});
 
-  final GpMascotState state;
+  final MascotState state;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +122,7 @@ class _RegistrationCompanion extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          GpMascot(
+          Mascot(
             state: state,
             size: 150,
             enableIdleMotion: false,
@@ -156,7 +156,7 @@ class _RegistrationCompanion extends StatelessWidget {
                   child: const Icon(
                     Icons.edit_rounded,
                     size: 19,
-                    color: AppColors.gpaCrimson,
+                    color: AppColors.brandPrimary,
                   ),
                 ),
               ),

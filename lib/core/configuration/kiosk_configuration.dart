@@ -5,11 +5,11 @@ abstract final class KioskConfiguration {
   );
   static const String kioskId = String.fromEnvironment(
     'KIOSK_ID',
-    defaultValue: 'kiosco-gpa-01',
+    defaultValue: 'kiosco-01',
   );
   static const String eventId = String.fromEnvironment(
     'EVENT_ID',
-    defaultValue: 'evento-gpa',
+    defaultValue: 'evento-demo',
   );
   static const String adminPin = String.fromEnvironment(
     'ADMIN_PIN',

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/animations/app_motion.dart';
 import '../../../data/models/visitor_registration.dart';
-import '../../../shared/keyboard/gpa_virtual_keyboard.dart';
+import '../../../shared/keyboard/kiosk_virtual_keyboard.dart';
 import 'widgets/contact_panel.dart';
 import 'widgets/identity_panel.dart';
 
@@ -61,11 +61,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
 
   bool get _keyboardVisible => _activeField != null;
 
-  GpaKeyboardLayout get _keyboardLayout {
+  KioskKeyboardLayout get _keyboardLayout {
     return switch (_activeField) {
-      _RegistrationField.email => GpaKeyboardLayout.email,
-      _RegistrationField.phone => GpaKeyboardLayout.numeric,
-      _ => GpaKeyboardLayout.text,
+      _RegistrationField.email => KioskKeyboardLayout.email,
+      _RegistrationField.phone => KioskKeyboardLayout.numeric,
+      _ => KioskKeyboardLayout.text,
     };
   }
 
@@ -406,7 +406,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                 : _buildContactPanel(),
           ),
         ),
-        GpaVirtualKeyboard(
+        KioskVirtualKeyboard(
           visible: _keyboardVisible,
           layout: _keyboardLayout,
           onText: _write,

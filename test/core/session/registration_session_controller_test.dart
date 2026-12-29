@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/session/registration_session_controller.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/core/session/registration_session_controller.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
 
 void main() {
   test('forma la sesión completa, calcula duración y prepara un id nuevo', () {
@@ -28,7 +28,7 @@ void main() {
       const VisitorRegistration(
         profile: VisitorProfile.company,
         name: 'Pablo',
-        organization: 'Grupo GPA',
+        organization: 'Empresa Demo',
         email: 'pablo1@correo.com',
         phone: '1111111111',
         acceptsInformation: true,
@@ -42,7 +42,7 @@ void main() {
     expect(completed.sessionId, 'session-1');
     expect(completed.personType, VisitorProfile.company);
     expect(completed.name, 'Pablo');
-    expect(completed.company, 'Grupo GPA');
+    expect(completed.company, 'Empresa Demo');
     expect(completed.email, 'pablo1@correo.com');
     expect(completed.phone, '1111111111');
     expect(completed.wantsInformation, isTrue);
@@ -95,8 +95,8 @@ void main() {
       eventName: 'Expo Manufactura 2026',
     );
 
-    expect(current.kioskId, 'kiosco-gpa-01');
-    expect(current.eventId, 'evento-gpa');
+    expect(current.kioskId, 'kiosco-01');
+    expect(current.eventId, 'evento-demo');
     controller.resetForNextVisitor();
     final next = controller.begin();
     expect(next.kioskId, 'Recepción norte');

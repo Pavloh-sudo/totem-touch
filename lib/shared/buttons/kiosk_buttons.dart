@@ -11,14 +11,14 @@ import '../../core/layout/kiosk_layout.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
-enum GpaButtonState { normal, pressed, loading, disabled, success }
+enum KioskButtonState { normal, pressed, loading, disabled, success }
 
-class GpaPrimaryButton extends StatelessWidget {
-  const GpaPrimaryButton({
+class KioskPrimaryButton extends StatelessWidget {
+  const KioskPrimaryButton({
     required this.label,
     required this.onPressed,
     this.icon,
-    this.state = GpaButtonState.normal,
+    this.state = KioskButtonState.normal,
     this.expand = false,
     this.sound = SoundEffect.tap,
     this.unlockSound = false,
@@ -30,7 +30,7 @@ class GpaPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final GpaButtonState state;
+  final KioskButtonState state;
   final bool expand;
   final SoundEffect sound;
   final bool unlockSound;
@@ -39,12 +39,12 @@ class GpaPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _GpaButtonSurface(
+    return _KioskButtonSurface(
       label: label,
       icon: icon,
       onPressed: onPressed,
       state: state,
-      variant: _GpaButtonVariant.primary,
+      variant: _KioskButtonVariant.primary,
       expand: expand,
       sound: sound,
       unlockSound: unlockSound,
@@ -54,12 +54,12 @@ class GpaPrimaryButton extends StatelessWidget {
   }
 }
 
-class GpaSecondaryButton extends StatelessWidget {
-  const GpaSecondaryButton({
+class KioskSecondaryButton extends StatelessWidget {
+  const KioskSecondaryButton({
     required this.label,
     required this.onPressed,
     this.icon,
-    this.state = GpaButtonState.normal,
+    this.state = KioskButtonState.normal,
     this.expand = false,
     this.sound = SoundEffect.tap,
     this.height = KioskConfiguration.primaryControlHeight,
@@ -70,7 +70,7 @@ class GpaSecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final GpaButtonState state;
+  final KioskButtonState state;
   final bool expand;
   final SoundEffect sound;
   final double height;
@@ -78,12 +78,12 @@ class GpaSecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _GpaButtonSurface(
+    return _KioskButtonSurface(
       label: label,
       icon: icon,
       onPressed: onPressed,
       state: state,
-      variant: _GpaButtonVariant.secondary,
+      variant: _KioskButtonVariant.secondary,
       expand: expand,
       sound: sound,
       height: height,
@@ -92,12 +92,12 @@ class GpaSecondaryButton extends StatelessWidget {
   }
 }
 
-class GpaDangerButton extends StatelessWidget {
-  const GpaDangerButton({
+class KioskDangerButton extends StatelessWidget {
+  const KioskDangerButton({
     required this.label,
     required this.onPressed,
     this.icon,
-    this.state = GpaButtonState.normal,
+    this.state = KioskButtonState.normal,
     this.expand = false,
     this.sound = SoundEffect.warning,
     this.height = KioskConfiguration.primaryControlHeight,
@@ -108,7 +108,7 @@ class GpaDangerButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final GpaButtonState state;
+  final KioskButtonState state;
   final bool expand;
   final SoundEffect sound;
   final double height;
@@ -116,12 +116,12 @@ class GpaDangerButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _GpaButtonSurface(
+    return _KioskButtonSurface(
       label: label,
       icon: icon,
       onPressed: onPressed,
       state: state,
-      variant: _GpaButtonVariant.danger,
+      variant: _KioskButtonVariant.danger,
       expand: expand,
       sound: sound,
       height: height,
@@ -130,12 +130,12 @@ class GpaDangerButton extends StatelessWidget {
   }
 }
 
-class GpaIconButton extends StatelessWidget {
-  const GpaIconButton({
+class KioskIconButton extends StatelessWidget {
+  const KioskIconButton({
     required this.icon,
     required this.semanticLabel,
     required this.onPressed,
-    this.state = GpaButtonState.normal,
+    this.state = KioskButtonState.normal,
     this.sound = SoundEffect.tap,
     super.key,
   });
@@ -143,27 +143,27 @@ class GpaIconButton extends StatelessWidget {
   final IconData icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
-  final GpaButtonState state;
+  final KioskButtonState state;
   final SoundEffect sound;
 
   @override
   Widget build(BuildContext context) {
-    return _GpaButtonSurface(
+    return _KioskButtonSurface(
       label: semanticLabel,
       icon: icon,
       onPressed: onPressed,
       state: state,
-      variant: _GpaButtonVariant.icon,
+      variant: _KioskButtonVariant.icon,
       sound: sound,
       semanticLabel: semanticLabel,
     );
   }
 }
 
-enum _GpaButtonVariant { primary, secondary, danger, icon }
+enum _KioskButtonVariant { primary, secondary, danger, icon }
 
-class _GpaButtonSurface extends StatefulWidget {
-  const _GpaButtonSurface({
+class _KioskButtonSurface extends StatefulWidget {
+  const _KioskButtonSurface({
     required this.label,
     required this.onPressed,
     required this.state,
@@ -180,8 +180,8 @@ class _GpaButtonSurface extends StatefulWidget {
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
-  final GpaButtonState state;
-  final _GpaButtonVariant variant;
+  final KioskButtonState state;
+  final _KioskButtonVariant variant;
   final bool expand;
   final SoundEffect sound;
   final bool unlockSound;
@@ -190,10 +190,10 @@ class _GpaButtonSurface extends StatefulWidget {
   final bool trailingIcon;
 
   @override
-  State<_GpaButtonSurface> createState() => _GpaButtonSurfaceState();
+  State<_KioskButtonSurface> createState() => _KioskButtonSurfaceState();
 }
 
-class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
+class _KioskButtonSurfaceState extends State<_KioskButtonSurface>
     with SingleTickerProviderStateMixin {
   late final AnimationController _rippleController;
   Offset _rippleOrigin = Offset.zero;
@@ -201,12 +201,12 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
 
   bool get _enabled {
     return widget.onPressed != null &&
-        widget.state != GpaButtonState.disabled &&
-        widget.state != GpaButtonState.loading;
+        widget.state != KioskButtonState.disabled &&
+        widget.state != KioskButtonState.loading;
   }
 
   bool get _visuallyPressed {
-    return _pressed || widget.state == GpaButtonState.pressed;
+    return _pressed || widget.state == KioskButtonState.pressed;
   }
 
   @override
@@ -253,20 +253,20 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
   @override
   Widget build(BuildContext context) {
     final compact = KioskLayoutScope.of(context).isCompact;
-    final style = _GpaButtonStyle.resolve(
+    final style = _KioskButtonStyle.resolve(
       widget.variant,
       widget.state,
       _enabled,
     );
     final duration = _visuallyPressed ? AppMotion.touchDown : AppMotion.touchUp;
-    final height = widget.variant == _GpaButtonVariant.icon
+    final height = widget.variant == _KioskButtonVariant.icon
         ? compact
               ? KioskConfiguration.minimumTouchTarget
               : KioskConfiguration.iconControlSize
         : widget.height;
-    final width = widget.variant == _GpaButtonVariant.icon ? height : null;
+    final width = widget.variant == _KioskButtonVariant.icon ? height : null;
     final radius = BorderRadius.circular(
-      widget.variant == _GpaButtonVariant.icon ? 18 : 18,
+      widget.variant == _KioskButtonVariant.icon ? 18 : 18,
     );
 
     Widget content = _ButtonContent(
@@ -279,7 +279,7 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
       compact: compact,
     );
     content = Padding(
-      padding: widget.variant == _GpaButtonVariant.icon
+      padding: widget.variant == _KioskButtonVariant.icon
           ? EdgeInsets.zero
           : EdgeInsets.symmetric(horizontal: compact ? 10 : 28),
       child: content,
@@ -316,7 +316,7 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
                 borderRadius: radius,
                 border: Border.all(color: style.border, width: 1.25),
                 boxShadow:
-                    widget.variant == _GpaButtonVariant.danger && _enabled
+                    widget.variant == _KioskButtonVariant.danger && _enabled
                     ? [
                         BoxShadow(
                           color: AppColors.brightCrimson.withValues(
@@ -335,7 +335,7 @@ class _GpaButtonSurfaceState extends State<_GpaButtonSurface>
                     animation: _rippleController,
                     builder: (context, child) {
                       return CustomPaint(
-                        painter: _GpaRipplePainter(
+                        painter: _KioskRipplePainter(
                           origin: _rippleOrigin,
                           progress: Curves.easeOut.transform(
                             _rippleController.value,
@@ -378,15 +378,15 @@ class _ButtonContent extends StatelessWidget {
 
   final String label;
   final IconData? icon;
-  final GpaButtonState state;
-  final _GpaButtonVariant variant;
+  final KioskButtonState state;
+  final _KioskButtonVariant variant;
   final Color foregroundColor;
   final bool trailingIcon;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    if (state == GpaButtonState.loading) {
+    if (state == KioskButtonState.loading) {
       return SizedBox.square(
         dimension: 24,
         child: CircularProgressIndicator(
@@ -396,10 +396,10 @@ class _ButtonContent extends StatelessWidget {
       );
     }
 
-    final resolvedIcon = state == GpaButtonState.success
+    final resolvedIcon = state == KioskButtonState.success
         ? Icons.check_rounded
         : icon;
-    if (variant == _GpaButtonVariant.icon) {
+    if (variant == _KioskButtonVariant.icon) {
       return Icon(resolvedIcon, color: foregroundColor, size: 28);
     }
 
@@ -435,8 +435,8 @@ class _ButtonContent extends StatelessWidget {
   }
 }
 
-class _GpaButtonStyle {
-  const _GpaButtonStyle({
+class _KioskButtonStyle {
+  const _KioskButtonStyle({
     required this.background,
     required this.foreground,
     required this.border,
@@ -448,16 +448,16 @@ class _GpaButtonStyle {
   final Color border;
   final Color ripple;
 
-  static _GpaButtonStyle resolve(
-    _GpaButtonVariant variant,
-    GpaButtonState state,
+  static _KioskButtonStyle resolve(
+    _KioskButtonVariant variant,
+    KioskButtonState state,
     bool enabled,
   ) {
     final filled =
-        variant == _GpaButtonVariant.primary ||
-        variant == _GpaButtonVariant.danger;
-    if (!enabled || state == GpaButtonState.disabled) {
-      return _GpaButtonStyle(
+        variant == _KioskButtonVariant.primary ||
+        variant == _KioskButtonVariant.danger;
+    if (!enabled || state == KioskButtonState.disabled) {
+      return _KioskButtonStyle(
         background: filled
             ? AppColors.steel.withValues(alpha: 0.65)
             : AppColors.steel.withValues(alpha: 0.10),
@@ -467,8 +467,8 @@ class _GpaButtonStyle {
       );
     }
 
-    if (state == GpaButtonState.success) {
-      return _GpaButtonStyle(
+    if (state == KioskButtonState.success) {
+      return _KioskButtonStyle(
         background: filled ? AppColors.successGreen : AppColors.pureWhite,
         foreground: filled ? AppColors.pureWhite : AppColors.successGreen,
         border: AppColors.successGreen,
@@ -477,36 +477,36 @@ class _GpaButtonStyle {
     }
 
     return switch (variant) {
-      _GpaButtonVariant.primary => _GpaButtonStyle(
-        background: AppColors.gpaCrimson,
+      _KioskButtonVariant.primary => _KioskButtonStyle(
+        background: AppColors.brandPrimary,
         foreground: AppColors.pureWhite,
-        border: AppColors.gpaCrimson,
+        border: AppColors.brandPrimary,
         ripple: AppColors.pureWhite.withValues(alpha: 0.11),
       ),
-      _GpaButtonVariant.secondary => _GpaButtonStyle(
+      _KioskButtonVariant.secondary => _KioskButtonStyle(
         background: AppColors.pureWhite,
-        foreground: AppColors.gpaCrimson,
-        border: AppColors.gpaCrimson.withValues(alpha: 0.72),
-        ripple: AppColors.gpaCrimson.withValues(alpha: 0.07),
+        foreground: AppColors.brandPrimary,
+        border: AppColors.brandPrimary.withValues(alpha: 0.72),
+        ripple: AppColors.brandPrimary.withValues(alpha: 0.07),
       ),
-      _GpaButtonVariant.danger => _GpaButtonStyle(
+      _KioskButtonVariant.danger => _KioskButtonStyle(
         background: const Color(0xFFC9141D),
         foreground: AppColors.pureWhite,
         border: AppColors.brightCrimson,
         ripple: AppColors.pureWhite.withValues(alpha: 0.14),
       ),
-      _GpaButtonVariant.icon => _GpaButtonStyle(
+      _KioskButtonVariant.icon => _KioskButtonStyle(
         background: AppColors.pureWhite,
         foreground: AppColors.carbon,
         border: AppColors.steel.withValues(alpha: 0.28),
-        ripple: AppColors.gpaCrimson.withValues(alpha: 0.07),
+        ripple: AppColors.brandPrimary.withValues(alpha: 0.07),
       ),
     };
   }
 }
 
-class _GpaRipplePainter extends CustomPainter {
-  const _GpaRipplePainter({
+class _KioskRipplePainter extends CustomPainter {
+  const _KioskRipplePainter({
     required this.origin,
     required this.progress,
     required this.color,
@@ -531,7 +531,7 @@ class _GpaRipplePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GpaRipplePainter oldDelegate) {
+  bool shouldRepaint(covariant _KioskRipplePainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.origin != origin ||
         oldDelegate.color != color;

@@ -14,10 +14,10 @@ import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/registration_session.dart';
 import '../../../data/repositories/interest_submission_repository.dart';
-import '../../../shared/buttons/gpa_buttons.dart';
-import '../../../shared/feedback/gpa_progress_indicator.dart';
-import '../../../shared/keyboard/gpa_virtual_keyboard.dart';
-import '../../../shared/mascot/gp_mascot.dart';
+import '../../../shared/buttons/kiosk_buttons.dart';
+import '../../../shared/feedback/kiosk_progress_indicator.dart';
+import '../../../shared/keyboard/kiosk_virtual_keyboard.dart';
+import '../../../shared/mascot/mascot.dart';
 
 class AdditionalMessageScreen extends StatefulWidget {
   const AdditionalMessageScreen({
@@ -211,7 +211,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
                     children: [
                       const Icon(
                         Icons.info_outline_rounded,
-                        color: AppColors.gpaCrimson,
+                        color: AppColors.brandPrimary,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
@@ -219,7 +219,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
                         child: Text(
                           'No pudimos guardar el registro. Inténtalo nuevamente.',
                           style: AppTypography.auxiliary.copyWith(
-                            color: AppColors.gpaCrimson,
+                            color: AppColors.brandPrimary,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -234,7 +234,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
           Row(
             children: [
               Expanded(
-                child: GpaSecondaryButton(
+                child: KioskSecondaryButton(
                   label: 'Volver',
                   icon: Icons.arrow_back_rounded,
                   height: 58,
@@ -244,7 +244,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: GpaSecondaryButton(
+                child: KioskSecondaryButton(
                   label: 'Omitir',
                   height: 58,
                   onPressed: _saving ? null : () => _finish(omitMessage: true),
@@ -255,12 +255,14 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            child: GpaPrimaryButton(
+            child: KioskPrimaryButton(
               label: _saving ? 'Guardando' : 'Finalizar',
               icon: Icons.check_rounded,
               trailingIcon: true,
               height: 58,
-              state: _saving ? GpaButtonState.loading : GpaButtonState.normal,
+              state: _saving
+                  ? KioskButtonState.loading
+                  : KioskButtonState.normal,
               sound: SoundEffect.selection,
               onPressed: _saving ? null : () => _finish(omitMessage: false),
             ),
@@ -271,7 +273,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
             children: [
               SizedBox(
                 width: 170,
-                child: GpaSecondaryButton(
+                child: KioskSecondaryButton(
                   label: 'Volver',
                   icon: Icons.arrow_back_rounded,
                   height: 64,
@@ -282,7 +284,7 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
               const Spacer(),
               SizedBox(
                 width: 170,
-                child: GpaSecondaryButton(
+                child: KioskSecondaryButton(
                   label: 'Omitir',
                   height: 64,
                   onPressed: _saving ? null : () => _finish(omitMessage: true),
@@ -291,14 +293,14 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
               const SizedBox(width: 14),
               SizedBox(
                 width: 220,
-                child: GpaPrimaryButton(
+                child: KioskPrimaryButton(
                   label: _saving ? 'Guardando' : 'Finalizar',
                   icon: Icons.check_rounded,
                   trailingIcon: true,
                   height: 64,
                   state: _saving
-                      ? GpaButtonState.loading
-                      : GpaButtonState.normal,
+                      ? KioskButtonState.loading
+                      : KioskButtonState.normal,
                   sound: SoundEffect.selection,
                   onPressed: _saving ? null : () => _finish(omitMessage: false),
                 ),
@@ -311,10 +313,10 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
     return KioskShell(
       progressStage: KioskProgressStage.detail,
       onSessionExpired: widget.onSessionExpired,
-      headerCompanion: const GpMascot(
+      headerCompanion: const Mascot(
         key: ValueKey('additional-message-mascot'),
         size: 76,
-        state: GpMascotState.thinking,
+        state: MascotState.thinking,
         playEntranceAnimation: false,
       ),
       child: Column(
@@ -322,9 +324,9 @@ class _AdditionalMessageScreenState extends State<AdditionalMessageScreen> {
           Expanded(
             child: compact ? SingleChildScrollView(child: content) : content,
           ),
-          GpaVirtualKeyboard(
+          KioskVirtualKeyboard(
             visible: _keyboardVisible,
-            layout: GpaKeyboardLayout.text,
+            layout: KioskKeyboardLayout.text,
             onText: _write,
             onBackspace: _backspace,
             onDone: _dismissKeyboard,
@@ -376,7 +378,7 @@ class _AdditionalMessageField extends StatelessWidget {
             Text(
               'Mensaje (opcional)',
               style: AppTypography.auxiliary.copyWith(
-                color: focused ? AppColors.gpaCrimson : AppColors.graphite,
+                color: focused ? AppColors.brandPrimary : AppColors.graphite,
                 fontWeight: FontWeight.w600,
               ),
             ),

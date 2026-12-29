@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/features/interests/domain/interest_tree.dart';
-import 'package:kiosco_gpa/features/interests/presentation/interests_screen.dart';
-import 'package:kiosco_gpa/features/interests/presentation/widgets/interest_option_card.dart';
-import 'package:kiosco_gpa/features/interests/presentation/widgets/interest_node_visuals.dart';
-import 'package:kiosco_gpa/features/interests/presentation/widgets/interest_options_grid.dart';
-import 'package:kiosco_gpa/shared/feedback/gpa_progress_indicator.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/features/interests/domain/interest_tree.dart';
+import 'package:kiosco_demo/features/interests/presentation/interests_screen.dart';
+import 'package:kiosco_demo/features/interests/presentation/widgets/interest_option_card.dart';
+import 'package:kiosco_demo/features/interests/presentation/widgets/interest_node_visuals.dart';
+import 'package:kiosco_demo/features/interests/presentation/widgets/interest_options_grid.dart';
+import 'package:kiosco_demo/shared/feedback/kiosk_progress_indicator.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -85,7 +85,7 @@ void main() {
     expect(tester.getSize(cards.first), const Size(221.5, 168));
     expect(
       tester
-          .widget<GpaProgressIndicator>(find.byType(GpaProgressIndicator))
+          .widget<KioskProgressIndicator>(find.byType(KioskProgressIndicator))
           .stage,
       KioskProgressStage.detail,
     );

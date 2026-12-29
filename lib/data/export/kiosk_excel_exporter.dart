@@ -9,8 +9,8 @@ import '../../core/configuration/asset_paths.dart';
 import '../models/stored_registration.dart';
 import 'excel_download.dart';
 
-class GpaExcelExporter {
-  const GpaExcelExporter();
+class KioskExcelExporter {
+  const KioskExcelExporter();
 
   static const _areas = [
     'Robótica & Automatización',
@@ -22,7 +22,7 @@ class GpaExcelExporter {
   ];
 
   Future<List<int>> build(List<StoredRegistration> records) async {
-    final logoData = await rootBundle.load(AssetPaths.gpaLogo);
+    final logoData = await rootBundle.load(AssetPaths.brandLogo);
     return buildWithLogo(records, logoData.buffer.asUint8List());
   }
 
@@ -55,7 +55,7 @@ class GpaExcelExporter {
   Future<String> download(List<StoredRegistration> records) async {
     final bytes = await build(records);
     final now = DateTime.now();
-    final fileName = 'registros_gpa_${_compactTimestamp(now)}.xlsx';
+    final fileName = 'registros_${_compactTimestamp(now)}.xlsx';
     downloadExcel(bytes, fileName);
     return fileName;
   }
@@ -89,7 +89,7 @@ class GpaExcelExporter {
       sheet,
       logoBytes,
       title: 'REGISTRO DE INTERESES',
-      subtitle: 'Grupo GPA',
+      subtitle: 'Empresa Demo',
       lastColumn: headers.length - 1,
     );
     _writeHeaderRow(sheet, headers, row: 4);
@@ -261,7 +261,7 @@ class GpaExcelExporter {
       sheet,
       logoBytes,
       title: 'RESUMEN DE INTERESES',
-      subtitle: 'Grupo GPA',
+      subtitle: 'Empresa Demo',
       lastColumn: 6,
     );
 
@@ -524,7 +524,7 @@ class GpaExcelExporter {
     return value is int ? value.toString() : value.toStringAsFixed(10);
   }
 
-  static final _crimson = ExcelColor.fromHexString('FFD92B32');
+  static final _brand = ExcelColor.fromHexString('FF1F5FD0');
   static final _carbon = ExcelColor.fromHexString('FF1D2127');
   static final _graphite = ExcelColor.fromHexString('FF515A64');
   static final _porcelain = ExcelColor.fromHexString('FFF7F8FA');
@@ -549,7 +549,7 @@ class GpaExcelExporter {
     fontSize: 10,
     bold: true,
     fontColorHex: _white,
-    backgroundColorHex: _crimson,
+    backgroundColorHex: _brand,
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
@@ -584,7 +584,7 @@ class GpaExcelExporter {
     fontFamily: 'Manrope',
     fontSize: 26,
     bold: true,
-    fontColorHex: _crimson,
+    fontColorHex: _brand,
     backgroundColorHex: _porcelain,
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,

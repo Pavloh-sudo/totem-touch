@@ -305,7 +305,7 @@ abstract final class InterestTree {
     InterestNode(
       id: 'vacantes_estadias',
       title: 'Vacantes & Estadías',
-      description: 'Forma parte de GPA.',
+      description: 'Forma parte de la Empresa Demo.',
       icon: InterestIcon.careers,
       illustration: InterestIllustration.education,
       accent: InterestAccent.careers,

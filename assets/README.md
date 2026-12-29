@@ -4,7 +4,7 @@ Todos los recursos que necesita la aplicación deben vivir dentro de esta carpet
 
 ```text
 assets/
-├── branding/       # Logos y marcas de GPA
+├── branding/       # Logotipo de demostración
 ├── mascot/         # Mascota base, vestuarios y animaciones
 ├── illustrations/  # Ilustraciones separadas por área
 ├── icons/          # Iconos propios

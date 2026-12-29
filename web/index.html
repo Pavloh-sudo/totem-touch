@@ -5,17 +5,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Kiosco interactivo de GPA">
+  <meta name="description" content="Kiosco interactivo de demostración">
   <meta name="theme-color" content="#101113">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Kiosco GPA">
+  <meta name="apple-mobile-web-app-title" content="Kiosco interactivo">
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
   <link rel="shortcut icon" type="image/x-icon" href="favicon.ico?v=3">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=3">
   <link rel="apple-touch-icon" href="icons/Icon-192.png?v=3">
   <link rel="manifest" href="manifest.json">
-  <title>Kiosco GPA</title>
+  <title>Kiosco interactivo</title>
   <style>
     html, body {
       width: 100%;
@@ -25,7 +25,7 @@
       background: #F7F8FA;
     }
 
-    #gpa-splash {
+    #kiosk-splash {
       position: fixed;
       inset: 0;
       z-index: 9999;
@@ -39,27 +39,27 @@
       transition: opacity 220ms ease;
     }
 
-    #gpa-splash img {
+    #kiosk-splash img {
       width: 118px;
       height: 118px;
       object-fit: contain;
     }
 
-    #gpa-splash span {
+    #kiosk-splash span {
       width: 24px;
       height: 24px;
       border: 2px solid rgba(81, 90, 100, .18);
-      border-top-color: #D92B32;
+      border-top-color: #1F5FD0;
       border-radius: 50%;
-      animation: gpa-spin .8s linear infinite;
+      animation: kiosk-spin .8s linear infinite;
     }
 
-    @keyframes gpa-spin { to { transform: rotate(360deg); } }
+    @keyframes kiosk-spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div id="gpa-splash" aria-label="Cargando Kiosco GPA">
-    <img src="assets/assets/branding/gpa_logo.png" alt="GPA">
+  <div id="kiosk-splash" aria-label="Cargando Kiosco interactivo">
+    <img src="assets/assets/branding/brand_logo.png" alt="Empresa Demo">
     <span aria-hidden="true"></span>
   </div>
   <script>
@@ -68,7 +68,7 @@
     }, true);
 
     window.addEventListener('flutter-first-frame', function () {
-      const splash = document.getElementById('gpa-splash');
+      const splash = document.getElementById('kiosk-splash');
       if (!splash) return;
       splash.style.opacity = '0';
       window.setTimeout(function () { splash.remove(); }, 240);

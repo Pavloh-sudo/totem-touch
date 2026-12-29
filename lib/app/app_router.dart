@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/animations/app_motion.dart';
 import '../core/configuration/kiosk_configuration.dart';
 import '../core/session/registration_session_controller.dart';
-import '../data/export/gpa_excel_exporter.dart';
+import '../data/export/kiosk_excel_exporter.dart';
 import '../data/models/registration_session.dart';
 import '../data/models/visitor_registration.dart';
 import '../data/repositories/interest_submission_repository.dart';
@@ -14,7 +14,7 @@ import '../features/attract/presentation/attract_page.dart';
 import '../features/interests/presentation/interests_screen.dart';
 import '../features/registration/presentation/registration_page.dart';
 import '../features/success/presentation/success_page.dart';
-import '../shared/feedback/gpa_progress_indicator.dart';
+import '../shared/feedback/kiosk_progress_indicator.dart';
 import 'kiosk_shell.dart';
 
 abstract final class AppRouter {
@@ -224,7 +224,7 @@ abstract final class AppRouter {
           inactivityTimeout: null,
           child: AdminScreen(
             repository: repository,
-            exporter: const GpaExcelExporter(),
+            exporter: const KioskExcelExporter(),
             sessionController: RegistrationSessionScope.of(context),
             onBack: () => Navigator.of(context).pop(),
           ),

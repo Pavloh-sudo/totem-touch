@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/layout/kiosk_layout.dart';
+import 'package:kiosco_demo/core/layout/kiosk_layout.dart';
 
 void main() {
   test('conserva exactamente el lienzo maestro de 1024 por 768', () {

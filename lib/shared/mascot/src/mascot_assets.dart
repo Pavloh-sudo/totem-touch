@@ -1,15 +1,15 @@
-part of '../gp_mascot.dart';
+part of '../mascot.dart';
 
-abstract final class _GpAssetRig {
-  static const _root = 'assets/mascot/gp';
+abstract final class _AssetRig {
+  static const _root = 'assets/mascot/base';
 
   // Los valores corresponden a layers.json sobre un canvas de 1024 x 1024.
   static const headAlignment = Alignment(0, -0.0078125);
   static const armLeftAlignment = Alignment(0.251953125, 0.01953125);
   static const armRightAlignment = Alignment(-0.251953125, 0.01953125);
 
-  static _GpArtworkLayers artworkFor(GpMascotContext mascotContext) {
-    return _GpArtworkLayers(
+  static _ArtworkLayers artworkFor(MascotContext mascotContext) {
+    return _ArtworkLayers(
       body: _asset('body.png'),
       head: _asset('head.png'),
       openEyes: _asset('eyes_open.png'),
@@ -33,24 +33,24 @@ abstract final class _GpAssetRig {
     );
   }
 
-  static Widget? _headAccessoriesFor(GpMascotContext mascotContext) {
+  static Widget? _headAccessoriesFor(MascotContext mascotContext) {
     return switch (mascotContext) {
-      GpMascotContext.robotics || GpMascotContext.cutting => CustomPaint(
-        key: ValueKey('gp-head-accessory-${mascotContext.name}'),
-        painter: _GpContextAccessoryPainter(mascotContext),
+      MascotContext.robotics || MascotContext.cutting => CustomPaint(
+        key: ValueKey('mascot-head-accessory-${mascotContext.name}'),
+        painter: _ContextAccessoryPainter(mascotContext),
       ),
       _ => null,
     };
   }
 
-  static Widget? _foregroundFor(GpMascotContext mascotContext) {
+  static Widget? _foregroundFor(MascotContext mascotContext) {
     return switch (mascotContext) {
-      GpMascotContext.manufacturing ||
-      GpMascotContext.machinery ||
-      GpMascotContext.software ||
-      GpMascotContext.careers => CustomPaint(
-        key: ValueKey('gp-foreground-${mascotContext.name}'),
-        painter: _GpContextAccessoryPainter(mascotContext),
+      MascotContext.manufacturing ||
+      MascotContext.machinery ||
+      MascotContext.software ||
+      MascotContext.careers => CustomPaint(
+        key: ValueKey('mascot-foreground-${mascotContext.name}'),
+        painter: _ContextAccessoryPainter(mascotContext),
       ),
       _ => null,
     };
@@ -59,7 +59,7 @@ abstract final class _GpAssetRig {
   static Widget _asset(String fileName) {
     return Image.asset(
       '$_root/$fileName',
-      key: ValueKey('gp-layer-$fileName'),
+      key: ValueKey('mascot-layer-$fileName'),
       fit: BoxFit.contain,
       cacheWidth: 512,
       filterQuality: FilterQuality.high,

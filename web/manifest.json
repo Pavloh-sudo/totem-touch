@@ -1,11 +1,11 @@
 {
-  "name": "Kiosco GPA",
-  "short_name": "Kiosco GPA",
+  "name": "Kiosco interactivo",
+  "short_name": "Kiosco interactivo",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#101113",
-  "theme_color": "#D92B32",
-  "description": "Kiosco interactivo de GPA",
+  "theme_color": "#1F5FD0",
+  "description": "Kiosco interactivo de demostración",
   "orientation": "landscape",
   "prefer_related_applications": false,
   "icons": [

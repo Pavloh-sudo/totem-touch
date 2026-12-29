@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/app/kiosk_shell.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
-import 'package:kiosco_gpa/features/registration/presentation/registration_page.dart';
-import 'package:kiosco_gpa/shared/buttons/gpa_buttons.dart';
-import 'package:kiosco_gpa/shared/inputs/gpa_consent_checkbox.dart';
-import 'package:kiosco_gpa/shared/inputs/gpa_touch_field.dart';
+import 'package:kiosco_demo/app/kiosk_shell.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/features/registration/presentation/registration_page.dart';
+import 'package:kiosco_demo/shared/buttons/kiosk_buttons.dart';
+import 'package:kiosco_demo/shared/inputs/kiosk_consent_checkbox.dart';
+import 'package:kiosco_demo/shared/inputs/kiosk_touch_field.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -22,7 +22,7 @@ void main() {
   }
 
   Finder field(String label) {
-    return find.widgetWithText(GpaTouchField, label);
+    return find.widgetWithText(KioskTouchField, label);
   }
 
   testWidgets('completa los dos paneles usando el teclado del kiosco', (
@@ -63,8 +63,8 @@ void main() {
     );
     expect(
       tester
-          .widget<GpaPrimaryButton>(
-            find.widgetWithText(GpaPrimaryButton, 'Continuar'),
+          .widget<KioskPrimaryButton>(
+            find.widgetWithText(KioskPrimaryButton, 'Continuar'),
           )
           .onPressed,
       isNull,
@@ -81,12 +81,12 @@ void main() {
 
     await tester.tap(field('Escuela / Institución'));
     await tester.pump();
-    await tapKeys(tester, ['G', 'P', 'A']);
+    await tapKeys(tester, ['D', 'E', 'M', 'O']);
 
     expect(
       tester
-          .widget<GpaPrimaryButton>(
-            find.widgetWithText(GpaPrimaryButton, 'Continuar'),
+          .widget<KioskPrimaryButton>(
+            find.widgetWithText(KioskPrimaryButton, 'Continuar'),
           )
           .onPressed,
       isNotNull,
@@ -101,7 +101,9 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.widget<GpaConsentCheckbox>(find.byType(GpaConsentCheckbox)).value,
+      tester
+          .widget<KioskConsentCheckbox>(find.byType(KioskConsentCheckbox))
+          .value,
       isFalse,
     );
 
@@ -133,23 +135,25 @@ void main() {
 
     expect(
       tester
-          .widget<GpaPrimaryButton>(
-            find.widgetWithText(GpaPrimaryButton, 'Continuar'),
+          .widget<KioskPrimaryButton>(
+            find.widgetWithText(KioskPrimaryButton, 'Continuar'),
           )
           .onPressed,
       isNull,
     );
 
-    await tester.tap(find.byType(GpaConsentCheckbox));
+    await tester.tap(find.byType(KioskConsentCheckbox));
     await tester.pump(AppMotion.checkboxCheck);
     expect(
-      tester.widget<GpaConsentCheckbox>(find.byType(GpaConsentCheckbox)).value,
+      tester
+          .widget<KioskConsentCheckbox>(find.byType(KioskConsentCheckbox))
+          .value,
       isTrue,
     );
 
-    final continueButton = find.widgetWithText(GpaPrimaryButton, 'Continuar');
+    final continueButton = find.widgetWithText(KioskPrimaryButton, 'Continuar');
     expect(
-      tester.widget<GpaPrimaryButton>(continueButton).onPressed,
+      tester.widget<KioskPrimaryButton>(continueButton).onPressed,
       isNotNull,
     );
     await tester.tap(continueButton);
@@ -165,7 +169,7 @@ void main() {
     expect(result, isNotNull);
     expect(result!.profile, VisitorProfile.student);
     expect(result!.name, 'Pablo');
-    expect(result!.organization, 'Gpa');
+    expect(result!.organization, 'Demo');
     expect(result!.email, 'p1@gmail.com');
     expect(result!.phone, '(111) 111-1111');
     expect(result!.acceptsInformation, isTrue);
@@ -248,8 +252,8 @@ void main() {
     expect(find.text('Escribe un teléfono de 10 dígitos.'), findsOneWidget);
     expect(
       tester
-          .widget<GpaPrimaryButton>(
-            find.widgetWithText(GpaPrimaryButton, 'Continuar'),
+          .widget<KioskPrimaryButton>(
+            find.widgetWithText(KioskPrimaryButton, 'Continuar'),
           )
           .onPressed,
       isNull,
@@ -285,7 +289,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
       await tester.pump();
 
-      final nameField = tester.widget<GpaTouchField>(field('Nombre'));
+      final nameField = tester.widget<KioskTouchField>(field('Nombre'));
       expect(nameField.controller.text, 'Pa');
       expect(find.text('Q'), findsOneWidget);
       expect(nameField.controller.selection.isCollapsed, isTrue);

@@ -4,7 +4,7 @@ import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/layout/kiosk_layout.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../data/models/visitor_registration.dart';
-import '../../../../shared/buttons/gpa_buttons.dart';
+import '../../../../shared/buttons/kiosk_buttons.dart';
 
 class ProfileSelector extends StatelessWidget {
   const ProfileSelector({
@@ -38,13 +38,13 @@ class ProfileSelector extends StatelessWidget {
                       SizedBox(
                         width: buttonWidth,
                         child: selected == profile
-                            ? GpaPrimaryButton(
+                            ? KioskPrimaryButton(
                                 label: profile.label,
                                 height: 56,
                                 sound: SoundEffect.selection,
                                 onPressed: () => onSelected(profile),
                               )
-                            : GpaSecondaryButton(
+                            : KioskSecondaryButton(
                                 label: profile.label,
                                 height: 56,
                                 sound: SoundEffect.selection,
@@ -77,14 +77,14 @@ class ProfileSelector extends StatelessWidget {
                 ) ...[
                   Expanded(
                     child: selected == VisitorProfile.values[index]
-                        ? GpaPrimaryButton(
+                        ? KioskPrimaryButton(
                             label: VisitorProfile.values[index].label,
                             height: 56,
                             sound: SoundEffect.selection,
                             onPressed: () =>
                                 onSelected(VisitorProfile.values[index]),
                           )
-                        : GpaSecondaryButton(
+                        : KioskSecondaryButton(
                             label: VisitorProfile.values[index].label,
                             height: 56,
                             sound: SoundEffect.selection,

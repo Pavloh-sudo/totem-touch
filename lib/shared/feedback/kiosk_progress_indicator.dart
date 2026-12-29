@@ -7,8 +7,8 @@ import '../../core/theme/app_typography.dart';
 
 enum KioskProgressStage { data, interest, detail, done }
 
-class GpaProgressIndicator extends StatelessWidget {
-  const GpaProgressIndicator({required this.stage, super.key});
+class KioskProgressIndicator extends StatelessWidget {
+  const KioskProgressIndicator({required this.stage, super.key});
 
   final KioskProgressStage stage;
 
@@ -33,12 +33,12 @@ class GpaProgressIndicator extends StatelessWidget {
                       height: index == currentIndex ? 11 : 8,
                       decoration: BoxDecoration(
                         color: index <= currentIndex
-                            ? AppColors.gpaCrimson
+                            ? AppColors.brandPrimary
                             : AppColors.pureWhite,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: index <= currentIndex
-                              ? AppColors.gpaCrimson
+                              ? AppColors.brandPrimary
                               : AppColors.steel,
                           width: 1.4,
                         ),
@@ -49,7 +49,7 @@ class GpaProgressIndicator extends StatelessWidget {
                         child: Container(
                           height: 2,
                           color: index < currentIndex
-                              ? AppColors.gpaCrimson
+                              ? AppColors.brandPrimary
                               : AppColors.steel.withValues(alpha: 0.38),
                         ),
                       ),
@@ -93,7 +93,7 @@ class _ProgressPoint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? AppColors.gpaCrimson : AppColors.steel;
+    final color = active ? AppColors.brandPrimary : AppColors.steel;
 
     return SizedBox(
       width: 54,
@@ -141,7 +141,7 @@ class _ProgressConnector extends StatelessWidget {
         height: 2,
         decoration: BoxDecoration(
           color: active
-              ? AppColors.gpaCrimson
+              ? AppColors.brandPrimary
               : AppColors.steel.withValues(alpha: 0.38),
           borderRadius: BorderRadius.circular(99),
         ),

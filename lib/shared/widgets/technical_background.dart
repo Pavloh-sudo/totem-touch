@@ -160,7 +160,7 @@ class _TechnicalPatternPainter extends CustomPainter {
 
   void _drawGearMotif(Canvas canvas, Offset center, double radius) {
     final paint = Paint()
-      ..color = AppColors.gpaCrimson.withValues(alpha: 0.035)
+      ..color = AppColors.brandPrimary.withValues(alpha: 0.035)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
     canvas.drawCircle(center, radius, paint);

@@ -7,16 +7,16 @@ import '../../core/animations/app_motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/area_colors.dart';
 
-part 'src/gp_mascot_artwork.dart';
-part 'src/gp_mascot_assets.dart';
-part 'src/gp_mascot_context_accessories.dart';
-part 'src/gp_mascot_motion.dart';
-part 'src/gp_mascot_state.dart';
-part 'src/gp_mascot_timing.dart';
+part 'src/mascot_artwork.dart';
+part 'src/mascot_assets.dart';
+part 'src/mascot_context_accessories.dart';
+part 'src/mascot_motion.dart';
+part 'src/mascot_state.dart';
+part 'src/mascot_timing.dart';
 
-enum GpMascotState { idle, wave, thinking, guide, celebrate, error }
+enum MascotState { idle, wave, thinking, guide, celebrate, error }
 
-enum GpMascotContext {
+enum MascotContext {
   defaultOutfit,
   robotics,
   cutting,
@@ -26,11 +26,11 @@ enum GpMascotContext {
   careers,
 }
 
-class GpMascot extends StatefulWidget {
-  const GpMascot({
+class Mascot extends StatefulWidget {
+  const Mascot({
     this.artwork,
-    this.state = GpMascotState.idle,
-    this.mascotContext = GpMascotContext.defaultOutfit,
+    this.state = MascotState.idle,
+    this.mascotContext = MascotContext.defaultOutfit,
     this.size = 240,
     this.alignment = Alignment.bottomCenter,
     this.enableIdleMotion = true,
@@ -39,8 +39,8 @@ class GpMascot extends StatefulWidget {
   });
 
   final Widget? artwork;
-  final GpMascotState state;
-  final GpMascotContext mascotContext;
+  final MascotState state;
+  final MascotContext mascotContext;
   final double size;
   final AlignmentGeometry alignment;
   final bool enableIdleMotion;
@@ -56,7 +56,7 @@ class GpMascot extends StatefulWidget {
     Widget? foreground,
     Widget? shadow,
   }) {
-    return _GpArtworkLayers(
+    return _ArtworkLayers(
       body: body,
       head: head,
       openEyes: openEyes,
@@ -74,12 +74,12 @@ class GpMascot extends StatefulWidget {
       headAccessories: headAccessories,
       foreground: foreground,
       shadow: shadow,
-      headAlignment: _GpAssetRig.headAlignment,
-      armLeftAlignment: _GpAssetRig.armLeftAlignment,
-      armRightAlignment: _GpAssetRig.armRightAlignment,
+      headAlignment: _AssetRig.headAlignment,
+      armLeftAlignment: _AssetRig.armLeftAlignment,
+      armRightAlignment: _AssetRig.armRightAlignment,
     );
   }
 
   @override
-  State<GpMascot> createState() => _GpMascotState();
+  State<Mascot> createState() => _MascotState();
 }

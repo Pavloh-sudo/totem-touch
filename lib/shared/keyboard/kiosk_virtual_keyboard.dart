@@ -10,10 +10,10 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/app_typography.dart';
 
-enum GpaKeyboardLayout { text, email, numeric }
+enum KioskKeyboardLayout { text, email, numeric }
 
-class GpaVirtualKeyboard extends StatelessWidget {
-  const GpaVirtualKeyboard({
+class KioskVirtualKeyboard extends StatelessWidget {
+  const KioskVirtualKeyboard({
     required this.visible,
     required this.layout,
     required this.onText,
@@ -23,7 +23,7 @@ class GpaVirtualKeyboard extends StatelessWidget {
   });
 
   final bool visible;
-  final GpaKeyboardLayout layout;
+  final KioskKeyboardLayout layout;
   final ValueChanged<String> onText;
   final VoidCallback onBackspace;
   final VoidCallback onDone;
@@ -35,7 +35,7 @@ class GpaVirtualKeyboard extends StatelessWidget {
     final layoutData = KioskLayoutScope.of(context);
     final compact = layoutData.isCompact;
     final preferredHeight = compact
-        ? layout == GpaKeyboardLayout.email
+        ? layout == KioskKeyboardLayout.email
               ? 300.0
               : 244.0
         : 268.0;
@@ -56,7 +56,7 @@ class GpaVirtualKeyboard extends StatelessWidget {
       ignoring: !visible,
       child: ClipRect(
         child: AnimatedAlign(
-          key: const ValueKey('gpa-virtual-keyboard-space'),
+          key: const ValueKey('kiosk-virtual-keyboard-space'),
           duration: duration,
           curve: AppMotion.standardCurve,
           alignment: Alignment.topCenter,
@@ -102,7 +102,7 @@ class _KeyboardSurface extends StatefulWidget {
     required this.onDone,
   });
 
-  final GpaKeyboardLayout layout;
+  final KioskKeyboardLayout layout;
   final bool compact;
   final double height;
   final ValueChanged<String> onText;
@@ -180,7 +180,7 @@ class _KeyboardSurfaceState extends State<_KeyboardSurface> {
       ),
     );
 
-    if (widget.layout != GpaKeyboardLayout.numeric || widget.compact) {
+    if (widget.layout != KioskKeyboardLayout.numeric || widget.compact) {
       return keyboard;
     }
     return Center(child: SizedBox(width: 440, child: keyboard));
@@ -207,7 +207,7 @@ class _KeyboardSurfaceState extends State<_KeyboardSurface> {
         label: '123',
         semanticLabel: 'Mostrar números',
         onTap: () => setState(() {
-          if (widget.layout == GpaKeyboardLayout.email) {
+          if (widget.layout == KioskKeyboardLayout.email) {
             _emailPage = _EmailKeyboardPage.numbers;
           } else {
             _textPage = _TextKeyboardPage.numbers;
@@ -218,7 +218,7 @@ class _KeyboardSurfaceState extends State<_KeyboardSurface> {
         label: 'ABC',
         semanticLabel: 'Mostrar letras',
         onTap: () => setState(() {
-          if (widget.layout == GpaKeyboardLayout.email) {
+          if (widget.layout == KioskKeyboardLayout.email) {
             _emailPage = _EmailKeyboardPage.letters;
           } else {
             _textPage = _TextKeyboardPage.letters;
@@ -228,11 +228,11 @@ class _KeyboardSurfaceState extends State<_KeyboardSurface> {
     };
   }
 
-  List<List<_KeyboardKeySpec>> _rowsFor(GpaKeyboardLayout layout) {
+  List<List<_KeyboardKeySpec>> _rowsFor(KioskKeyboardLayout layout) {
     return switch (layout) {
-      GpaKeyboardLayout.text => _textRows(),
-      GpaKeyboardLayout.email => _emailRows(),
-      GpaKeyboardLayout.numeric => const [
+      KioskKeyboardLayout.text => _textRows(),
+      KioskKeyboardLayout.email => _emailRows(),
+      KioskKeyboardLayout.numeric => const [
         [
           _KeyboardKeySpec.text('1', '1'),
           _KeyboardKeySpec.text('2', '2'),
@@ -615,14 +615,14 @@ class _KeyboardKeyState extends State<_KeyboardKey> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: widget.accent
-                  ? AppColors.gpaCrimson
+                  ? AppColors.brandPrimary
                   : widget.shortcut
                   ? AppColors.techCyan.withValues(alpha: 0.08)
                   : AppColors.porcelain,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: widget.accent
-                    ? AppColors.gpaCrimson
+                    ? AppColors.brandPrimary
                     : widget.shortcut
                     ? AppColors.techCyan.withValues(alpha: 0.28)
                     : AppColors.steel.withValues(alpha: 0.38),

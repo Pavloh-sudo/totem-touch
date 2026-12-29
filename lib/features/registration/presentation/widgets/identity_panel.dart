@@ -4,9 +4,9 @@ import '../../../../core/animations/app_motion.dart';
 import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/layout/kiosk_layout.dart';
 import '../../../../data/models/visitor_registration.dart';
-import '../../../../shared/buttons/gpa_buttons.dart';
-import '../../../../shared/inputs/gpa_touch_field.dart';
-import '../../../../shared/mascot/gp_mascot.dart';
+import '../../../../shared/buttons/kiosk_buttons.dart';
+import '../../../../shared/inputs/kiosk_touch_field.dart';
+import '../../../../shared/mascot/mascot.dart';
 import 'profile_selector.dart';
 import 'registration_heading.dart';
 
@@ -58,12 +58,12 @@ class IdentityPanel extends StatelessWidget {
               title: 'Primero, queremos conocerte.',
               subtitle:
                   'Déjanos tus datos para personalizar la información que encontrarás.',
-              mascotState: GpMascotState.thinking,
+              mascotState: MascotState.thinking,
             ),
             const SizedBox(height: 6),
             ProfileSelector(selected: profile, onSelected: onSelectProfile),
             const SizedBox(height: 10),
-            GpaTouchField(
+            KioskTouchField(
               controller: nameController,
               focusNode: nameFocus,
               label: 'Nombre',
@@ -74,7 +74,7 @@ class IdentityPanel extends StatelessWidget {
             ),
             if (showOrganization) ...[
               const SizedBox(height: 4),
-              GpaTouchField(
+              KioskTouchField(
                 key: ValueKey(organizationLabel ?? 'organization'),
                 controller: organizationController,
                 focusNode: organizationFocus,
@@ -92,7 +92,7 @@ class IdentityPanel extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Volver',
                     icon: Icons.arrow_back_rounded,
                     height: 60,
@@ -102,7 +102,7 @@ class IdentityPanel extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GpaPrimaryButton(
+                  child: KioskPrimaryButton(
                     label: 'Continuar',
                     icon: Icons.arrow_forward_rounded,
                     trailingIcon: true,
@@ -126,7 +126,7 @@ class IdentityPanel extends StatelessWidget {
           title: 'Primero, queremos conocerte.',
           subtitle:
               'Déjanos tus datos para personalizar la información que encontrarás.',
-          mascotState: GpMascotState.thinking,
+          mascotState: MascotState.thinking,
         ),
         const SizedBox(height: 8),
         ProfileSelector(selected: profile, onSelected: onSelectProfile),
@@ -135,7 +135,7 @@ class IdentityPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: GpaTouchField(
+              child: KioskTouchField(
                 controller: nameController,
                 focusNode: nameFocus,
                 label: 'Nombre',
@@ -150,7 +150,7 @@ class IdentityPanel extends StatelessWidget {
               child: AnimatedSwitcher(
                 duration: AppMotion.standard,
                 child: showOrganization
-                    ? GpaTouchField(
+                    ? KioskTouchField(
                         key: ValueKey(organizationLabel ?? 'organization'),
                         controller: organizationController,
                         focusNode: organizationFocus,
@@ -174,7 +174,7 @@ class IdentityPanel extends StatelessWidget {
           children: [
             SizedBox(
               width: 170,
-              child: GpaSecondaryButton(
+              child: KioskSecondaryButton(
                 label: 'Volver',
                 icon: Icons.arrow_back_rounded,
                 height: 64,
@@ -184,7 +184,7 @@ class IdentityPanel extends StatelessWidget {
             ),
             SizedBox(
               width: 220,
-              child: GpaPrimaryButton(
+              child: KioskPrimaryButton(
                 label: 'Continuar',
                 icon: Icons.arrow_forward_rounded,
                 trailingIcon: true,

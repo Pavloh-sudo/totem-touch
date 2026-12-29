@@ -1,7 +1,7 @@
 abstract final class AssetPaths {
-  static const gpaLogo = 'assets/branding/gpa_logo.png';
+  static const brandLogo = 'assets/branding/brand_logo.png';
 
-  static const _mascotRoot = 'assets/mascot/gp';
+  static const _mascotRoot = 'assets/mascot/base';
   static const interestIllustrations = [
     'assets/illustrations/robotics/interest_card.png',
     'assets/illustrations/cutting/interest_card.png',
@@ -56,7 +56,7 @@ abstract final class AssetPaths {
   ];
 
   static const initialImages = [
-    gpaLogo,
+    brandLogo,
     '$_mascotRoot/body.png',
     '$_mascotRoot/head.png',
     '$_mascotRoot/eyes_open.png',

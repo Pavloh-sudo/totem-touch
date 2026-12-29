@@ -8,10 +8,10 @@ import '../../core/audio/sound_effect.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
-enum GpaTouchFieldState { idle, focus, filled, valid, error, disabled }
+enum KioskTouchFieldState { idle, focus, filled, valid, error, disabled }
 
-class GpaTouchField extends StatefulWidget {
-  const GpaTouchField({
+class KioskTouchField extends StatefulWidget {
+  const KioskTouchField({
     required this.controller,
     required this.label,
     required this.onTap,
@@ -35,10 +35,10 @@ class GpaTouchField extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<GpaTouchField> createState() => _GpaTouchFieldState();
+  State<KioskTouchField> createState() => _KioskTouchFieldState();
 }
 
-class _GpaTouchFieldState extends State<GpaTouchField>
+class _KioskTouchFieldState extends State<KioskTouchField>
     with SingleTickerProviderStateMixin {
   late final FocusNode _ownedFocusNode;
   late final AnimationController _errorController;
@@ -48,13 +48,13 @@ class _GpaTouchFieldState extends State<GpaTouchField>
 
   bool get _hasFocus => _focusNode.hasFocus;
 
-  GpaTouchFieldState get _visualState {
-    if (!widget.enabled) return GpaTouchFieldState.disabled;
-    if (widget.errorText != null) return GpaTouchFieldState.error;
-    if (_hasFocus) return GpaTouchFieldState.focus;
-    if (widget.isValid) return GpaTouchFieldState.valid;
-    if (widget.controller.text.isNotEmpty) return GpaTouchFieldState.filled;
-    return GpaTouchFieldState.idle;
+  KioskTouchFieldState get _visualState {
+    if (!widget.enabled) return KioskTouchFieldState.disabled;
+    if (widget.errorText != null) return KioskTouchFieldState.error;
+    if (_hasFocus) return KioskTouchFieldState.focus;
+    if (widget.isValid) return KioskTouchFieldState.valid;
+    if (widget.controller.text.isNotEmpty) return KioskTouchFieldState.filled;
+    return KioskTouchFieldState.idle;
   }
 
   @override
@@ -77,7 +77,7 @@ class _GpaTouchFieldState extends State<GpaTouchField>
   }
 
   @override
-  void didUpdateWidget(covariant GpaTouchField oldWidget) {
+  void didUpdateWidget(covariant KioskTouchField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_refresh);
@@ -123,13 +123,13 @@ class _GpaTouchFieldState extends State<GpaTouchField>
   Widget build(BuildContext context) {
     final state = _visualState;
     final focused = _hasFocus;
-    final error = state == GpaTouchFieldState.error;
-    final valid = state == GpaTouchFieldState.valid;
+    final error = state == KioskTouchFieldState.error;
+    final valid = state == KioskTouchFieldState.valid;
     final borderColor = focused || error
-        ? AppColors.gpaCrimson
+        ? AppColors.brandPrimary
         : AppColors.steel.withValues(alpha: 0.62);
     final labelColor = focused || error
-        ? AppColors.gpaCrimson
+        ? AppColors.brandPrimary
         : AppColors.graphite;
 
     return Semantics(
@@ -255,7 +255,7 @@ class _GpaTouchFieldState extends State<GpaTouchField>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.auxiliary.copyWith(
-                      color: AppColors.gpaCrimson,
+                      color: AppColors.brandPrimary,
                       fontSize: 13,
                     ),
                   ),

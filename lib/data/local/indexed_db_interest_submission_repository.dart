@@ -10,7 +10,7 @@ class IndexedDbInterestSubmissionRepository
     implements SyncableInterestSubmissionRepository {
   IndexedDbInterestSubmissionRepository({
     IdbFactory? factory,
-    this.databaseName = 'gpa_totem_touch',
+    this.databaseName = 'totem_touch',
   }) : _factory = factory ?? platformIdbFactory;
 
   static const _databaseVersion = 2;

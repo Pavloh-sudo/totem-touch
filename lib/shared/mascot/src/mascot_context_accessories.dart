@@ -1,9 +1,9 @@
-part of '../gp_mascot.dart';
+part of '../mascot.dart';
 
-class _GpContextAccessoryPainter extends CustomPainter {
-  const _GpContextAccessoryPainter(this.mascotContext);
+class _ContextAccessoryPainter extends CustomPainter {
+  const _ContextAccessoryPainter(this.mascotContext);
 
-  final GpMascotContext mascotContext;
+  final MascotContext mascotContext;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -11,19 +11,19 @@ class _GpContextAccessoryPainter extends CustomPainter {
     canvas.scale(size.width / 1024, size.height / 1024);
 
     switch (mascotContext) {
-      case GpMascotContext.robotics:
+      case MascotContext.robotics:
         _paintRobotics(canvas);
-      case GpMascotContext.cutting:
+      case MascotContext.cutting:
         _paintCuttingVisor(canvas);
-      case GpMascotContext.manufacturing:
+      case MascotContext.manufacturing:
         _paintTool(canvas);
-      case GpMascotContext.machinery:
+      case MascotContext.machinery:
         _paintBlueprint(canvas);
-      case GpMascotContext.software:
+      case MascotContext.software:
         _paintTablet(canvas);
-      case GpMascotContext.careers:
+      case MascotContext.careers:
         _paintBadge(canvas);
-      case GpMascotContext.defaultOutfit:
+      case MascotContext.defaultOutfit:
         break;
     }
     canvas.restore();
@@ -206,7 +206,7 @@ class _GpContextAccessoryPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _GpContextAccessoryPainter oldDelegate) {
+  bool shouldRepaint(covariant _ContextAccessoryPainter oldDelegate) {
     return oldDelegate.mascotContext != mascotContext;
   }
 }

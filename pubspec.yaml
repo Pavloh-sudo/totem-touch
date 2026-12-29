@@ -1,5 +1,5 @@
-name: kiosco_gpa
-description: Kiosco interactivo de GPA diseñado para Flutter Web.
+name: kiosco_demo
+description: Kiosco interactivo de demostración diseñado para Flutter Web.
 publish_to: none
 version: 0.1.0+1
 
@@ -28,7 +28,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/branding/
-    - assets/mascot/gp/
+    - assets/mascot/base/
     - assets/illustrations/robotics/
     - assets/illustrations/cutting/
     - assets/illustrations/manufacturing/

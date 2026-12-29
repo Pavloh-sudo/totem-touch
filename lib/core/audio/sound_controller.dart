@@ -159,7 +159,8 @@ class SilentSoundPlaybackEngine implements SoundPlaybackEngine {
 }
 
 class AudioplayersSoundEngine implements SoundPlaybackEngine {
-  AudioplayersSoundEngine() : _player = AudioPlayer(playerId: 'gpa-ui-sounds');
+  AudioplayersSoundEngine()
+    : _player = AudioPlayer(playerId: 'kiosk-ui-sounds');
 
   final AudioPlayer _player;
 

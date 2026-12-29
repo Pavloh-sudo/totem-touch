@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/shared/inputs/gpa_consent_checkbox.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/shared/inputs/kiosk_consent_checkbox.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -25,7 +25,7 @@ void main() {
             builder: (context, setState) {
               update = setState;
               return Scaffold(
-                body: GpaConsentCheckbox(
+                body: KioskConsentCheckbox(
                   value: value,
                   onChanged: (next) => update(() => value = next),
                 ),
@@ -37,7 +37,7 @@ void main() {
     );
 
     expect(value, isFalse);
-    await tester.tap(find.byType(GpaConsentCheckbox));
+    await tester.tap(find.byType(KioskConsentCheckbox));
     await tester.pump();
     expect(value, isTrue);
     expect(engine.playCalls.single.$1, 'audio/ui_select.wav');
@@ -47,7 +47,7 @@ void main() {
     final scale = tester.widget<ScaleTransition>(
       find
           .descendant(
-            of: find.byType(GpaConsentCheckbox),
+            of: find.byType(KioskConsentCheckbox),
             matching: find.byType(ScaleTransition),
           )
           .first,

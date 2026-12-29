@@ -8,13 +8,13 @@ import 'app_typography.dart';
 abstract final class AppTheme {
   static ThemeData get kiosk {
     const colorScheme = ColorScheme.light(
-      primary: AppColors.gpaCrimson,
+      primary: AppColors.brandPrimary,
       onPrimary: AppColors.pureWhite,
       secondary: AppColors.techCyan,
       onSecondary: AppColors.pureWhite,
       surface: AppColors.pureWhite,
       onSurface: AppColors.carbon,
-      error: AppColors.gpaCrimson,
+      error: AppColors.brandPrimary,
       onError: AppColors.pureWhite,
     );
 
@@ -55,16 +55,16 @@ abstract final class AppTheme {
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: AppColors.gpaCrimson, width: 2),
+          borderSide: const BorderSide(color: AppColors.brandPrimary, width: 2),
         ),
         errorBorder: border.copyWith(
-          borderSide: const BorderSide(color: AppColors.gpaCrimson),
+          borderSide: const BorderSide(color: AppColors.brandPrimary),
         ),
       ),
       textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: AppColors.gpaCrimson,
-        selectionColor: Color(0x33D92B32),
-        selectionHandleColor: AppColors.gpaCrimson,
+        cursorColor: AppColors.brandPrimary,
+        selectionColor: Color(0x331F5FD0),
+        selectionHandleColor: AppColors.brandPrimary,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -72,7 +72,7 @@ abstract final class AppTheme {
             KioskConfiguration.minimumTouchTarget,
             KioskConfiguration.primaryControlHeight,
           ),
-          backgroundColor: AppColors.gpaCrimson,
+          backgroundColor: AppColors.brandPrimary,
           foregroundColor: AppColors.pureWhite,
           disabledBackgroundColor: AppColors.steel,
           disabledForegroundColor: AppColors.pureWhite,

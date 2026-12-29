@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/app/kiosk_shell.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/data/models/registration_session.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
-import 'package:kiosco_gpa/features/success/presentation/success_page.dart';
+import 'package:kiosco_demo/app/kiosk_shell.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/data/models/registration_session.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/features/success/presentation/success_page.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -28,7 +28,7 @@ void main() {
       startedAt: DateTime(2026, 8, 25, 10),
       personType: VisitorProfile.student,
       name: 'Pablo',
-      company: 'GPA',
+      company: 'Empresa Demo',
       email: 'pablo1@correo.com',
       phone: '1111111111',
       wantsInformation: false,
@@ -57,7 +57,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Gracias por conectar con GPA'), findsOneWidget);
+    expect(find.text('Gracias por conectar con Empresa Demo'), findsOneWidget);
     expect(
       find.text('Lo que te interesa también nos interesa.'),
       findsOneWidget,
@@ -106,7 +106,7 @@ void main() {
       startedAt: DateTime(2026, 8, 25, 10),
       personType: VisitorProfile.company,
       name: 'Pablo',
-      company: 'GPA',
+      company: 'Empresa Demo',
       email: 'pablo1@correo.com',
       phone: '1111111111',
       wantsInformation: true,

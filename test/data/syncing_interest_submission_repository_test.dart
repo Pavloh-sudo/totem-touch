@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idb_shim/idb_shim.dart';
-import 'package:kiosco_gpa/data/local/indexed_db_interest_submission_repository.dart';
-import 'package:kiosco_gpa/data/models/registration_session.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
-import 'package:kiosco_gpa/data/remote/registration_api_client.dart';
-import 'package:kiosco_gpa/data/repositories/syncing_interest_submission_repository.dart';
+import 'package:kiosco_demo/data/local/indexed_db_interest_submission_repository.dart';
+import 'package:kiosco_demo/data/models/registration_session.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/data/remote/registration_api_client.dart';
+import 'package:kiosco_demo/data/repositories/syncing_interest_submission_repository.dart';
 
 void main() {
   test(
@@ -15,7 +15,7 @@ void main() {
       final local = IndexedDbInterestSubmissionRepository(
         factory: idbFactoryMemory,
         databaseName:
-            'gpa-sync-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+            'kiosco-sync-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
       );
       final remote = _ControlledRemote();
       final repository = SyncingInterestSubmissionRepository(
@@ -57,7 +57,7 @@ void main() {
     final local = IndexedDbInterestSubmissionRepository(
       factory: idbFactoryMemory,
       databaseName:
-          'gpa-delete-offline-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+          'kiosco-delete-offline-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
     );
     final remote = _OfflineDeleteRemote();
     final repository = SyncingInterestSubmissionRepository(
@@ -84,7 +84,7 @@ void main() {
     final local = IndexedDbInterestSubmissionRepository(
       factory: idbFactoryMemory,
       databaseName:
-          'gpa-delete-404-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
+          'kiosco-delete-404-${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}',
     );
     final remote = _DeleteNotFoundRemote();
     final repository = SyncingInterestSubmissionRepository(
@@ -174,11 +174,11 @@ class _DeleteNotFoundRemote implements RegistrationRemoteGateway {
 
 RegistrationSession _session() {
   return RegistrationSession(
-    sessionId: 'GPA-20260827-550E8400-E29B-41D4-A716-446655440000',
+    sessionId: 'KIO-20260827-550E8400-E29B-41D4-A716-446655440000',
     startedAt: DateTime(2026, 8, 27, 10),
     personType: VisitorProfile.professional,
     name: 'Pablo',
-    company: 'GPA',
+    company: 'Empresa Demo',
     email: 'pablo25@correo.com',
     phone: '6141234567',
     wantsInformation: true,

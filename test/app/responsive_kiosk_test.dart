@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/app/kiosk_shell.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/core/configuration/kiosk_configuration.dart';
-import 'package:kiosco_gpa/core/session/registration_session_controller.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/data/export/gpa_excel_exporter.dart';
-import 'package:kiosco_gpa/data/local/memory_interest_submission_repository.dart';
-import 'package:kiosco_gpa/data/models/registration_session.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
-import 'package:kiosco_gpa/features/admin/presentation/admin_screen.dart';
-import 'package:kiosco_gpa/features/additional_message/presentation/additional_message_screen.dart';
-import 'package:kiosco_gpa/features/attract/presentation/attract_page.dart';
-import 'package:kiosco_gpa/features/interests/presentation/interests_screen.dart';
-import 'package:kiosco_gpa/features/registration/presentation/registration_page.dart';
-import 'package:kiosco_gpa/features/success/presentation/success_page.dart';
-import 'package:kiosco_gpa/shared/inputs/gpa_touch_field.dart';
-import 'package:kiosco_gpa/shared/keyboard/gpa_virtual_keyboard.dart';
+import 'package:kiosco_demo/app/kiosk_shell.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/core/configuration/kiosk_configuration.dart';
+import 'package:kiosco_demo/core/session/registration_session_controller.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/data/export/kiosk_excel_exporter.dart';
+import 'package:kiosco_demo/data/local/memory_interest_submission_repository.dart';
+import 'package:kiosco_demo/data/models/registration_session.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/features/admin/presentation/admin_screen.dart';
+import 'package:kiosco_demo/features/additional_message/presentation/additional_message_screen.dart';
+import 'package:kiosco_demo/features/attract/presentation/attract_page.dart';
+import 'package:kiosco_demo/features/interests/presentation/interests_screen.dart';
+import 'package:kiosco_demo/features/registration/presentation/registration_page.dart';
+import 'package:kiosco_demo/features/success/presentation/success_page.dart';
+import 'package:kiosco_demo/shared/inputs/kiosk_touch_field.dart';
+import 'package:kiosco_demo/shared/keyboard/kiosk_virtual_keyboard.dart';
 
 import '../helpers/fake_sound_playback_engine.dart';
 
@@ -85,7 +85,7 @@ void main() {
 
     await tester.tap(find.text('Estudiante'));
     await tester.pump(AppMotion.fast);
-    final nameField = find.byType(GpaTouchField).first;
+    final nameField = find.byType(KioskTouchField).first;
     await tester.ensureVisible(nameField);
     await tester.pump(AppMotion.screen);
     await tester.tap(nameField);
@@ -93,7 +93,7 @@ void main() {
 
     expect(
       tester
-          .widget<GpaVirtualKeyboard>(find.byType(GpaVirtualKeyboard))
+          .widget<KioskVirtualKeyboard>(find.byType(KioskVirtualKeyboard))
           .visible,
       isTrue,
     );
@@ -146,7 +146,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Gracias por conectar con GPA'), findsOneWidget);
+    expect(find.text('Gracias por conectar con Empresa Demo'), findsOneWidget);
     expect(find.text('Finalizar'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -163,7 +163,7 @@ void main() {
       const VisitorRegistration(
         profile: VisitorProfile.professional,
         name: 'Prueba',
-        organization: 'GPA',
+        organization: 'Empresa Demo',
         email: 'prueba@correo.com',
         phone: '(614) 123-4567',
         acceptsInformation: true,
@@ -192,7 +192,7 @@ void main() {
 
     expect(
       tester
-          .widget<GpaVirtualKeyboard>(find.byType(GpaVirtualKeyboard))
+          .widget<KioskVirtualKeyboard>(find.byType(KioskVirtualKeyboard))
           .visible,
       isTrue,
     );
@@ -216,7 +216,7 @@ void main() {
           inactivityTimeout: null,
           child: AdminScreen(
             repository: repository,
-            exporter: const GpaExcelExporter(),
+            exporter: const KioskExcelExporter(),
             sessionController: sessionController,
             onBack: () {},
           ),
@@ -239,7 +239,7 @@ RegistrationSession _submission() {
     startedAt: DateTime(2026, 9, 15, 10),
     personType: VisitorProfile.professional,
     name: 'Prueba',
-    company: 'GPA',
+    company: 'Empresa Demo',
     email: 'prueba@correo.com',
     phone: '(614) 123-4567',
     wantsInformation: true,

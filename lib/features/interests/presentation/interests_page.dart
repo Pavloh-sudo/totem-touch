@@ -9,8 +9,8 @@ import '../../../core/layout/kiosk_layout.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../shared/buttons/gpa_buttons.dart';
-import '../../../shared/mascot/gp_mascot.dart';
+import '../../../shared/buttons/kiosk_buttons.dart';
+import '../../../shared/mascot/mascot.dart';
 import '../domain/interest_navigator.dart';
 import '../domain/interest_node.dart';
 import 'widgets/interest_options_grid.dart';
@@ -26,7 +26,7 @@ class InterestsPage extends StatefulWidget {
 
   final InterestNavigator navigator;
   final VoidCallback onBackToRegistration;
-  final ValueChanged<GpMascotState> onMascotStateChanged;
+  final ValueChanged<MascotState> onMascotStateChanged;
   final ValueChanged<List<FinalInterestSelection>> onContinue;
 
   @override
@@ -47,7 +47,7 @@ class _InterestsPageState extends State<InterestsPage> {
   void _goBack() {
     if (_busy) return;
     if (!widget.navigator.back()) widget.onBackToRegistration();
-    widget.onMascotStateChanged(GpMascotState.idle);
+    widget.onMascotStateChanged(MascotState.idle);
   }
 
   void _selectNode(InterestNode node) {
@@ -59,7 +59,7 @@ class _InterestsPageState extends State<InterestsPage> {
       _selectedNode = node;
       _showSuccess = false;
     });
-    widget.onMascotStateChanged(GpMascotState.guide);
+    widget.onMascotStateChanged(MascotState.guide);
     unawaited(_finishNodeSelection(node));
   }
 
@@ -73,7 +73,7 @@ class _InterestsPageState extends State<InterestsPage> {
         _busy = false;
         _selectedNode = null;
       });
-      widget.onMascotStateChanged(GpMascotState.idle);
+      widget.onMascotStateChanged(MascotState.idle);
       return;
     }
 
@@ -82,7 +82,7 @@ class _InterestsPageState extends State<InterestsPage> {
       setState(() {
         _showSuccess = true;
       });
-      widget.onMascotStateChanged(GpMascotState.celebrate);
+      widget.onMascotStateChanged(MascotState.celebrate);
       await Future<void>.delayed(AppMotion.interestFeedback);
       if (!mounted) return;
     }
@@ -91,19 +91,19 @@ class _InterestsPageState extends State<InterestsPage> {
       _selectedNode = null;
       _showSuccess = false;
     });
-    widget.onMascotStateChanged(GpMascotState.guide);
+    widget.onMascotStateChanged(MascotState.guide);
   }
 
   void _returnToAreas() {
     if (_busy || widget.navigator.selections.isEmpty) return;
     widget.navigator.back();
     setState(() => _showExploreMoreQuestion = widget.navigator.isAtRoot);
-    widget.onMascotStateChanged(GpMascotState.thinking);
+    widget.onMascotStateChanged(MascotState.thinking);
   }
 
   void _chooseAnotherArea() {
     setState(() => _showExploreMoreQuestion = false);
-    widget.onMascotStateChanged(GpMascotState.guide);
+    widget.onMascotStateChanged(MascotState.guide);
   }
 
   void _continueFlow() {
@@ -146,7 +146,7 @@ class _InterestsPageState extends State<InterestsPage> {
                       ? CrossAxisAlignment.start
                       : CrossAxisAlignment.center,
                   children: [
-                    GpaIconButton(
+                    KioskIconButton(
                       icon: Icons.arrow_back_rounded,
                       semanticLabel: isRoot
                           ? 'Volver al registro'
@@ -166,7 +166,7 @@ class _InterestsPageState extends State<InterestsPage> {
                             style: AppTypography.auxiliary.copyWith(
                               color: isRoot
                                   ? AppColors.graphite
-                                  : AppColors.gpaCrimson,
+                                  : AppColors.brandPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: compact ? 12 : null,
                             ),
@@ -290,13 +290,13 @@ class _SelectionCountBadge extends StatelessWidget {
       key: const ValueKey('interest-selection-count'),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: AppColors.gpaCrimson.withValues(alpha: 0.10),
+        color: AppColors.brandPrimary.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         '$count ${count == 1 ? 'selección' : 'selecciones'}',
         style: AppTypography.auxiliary.copyWith(
-          color: AppColors.gpaCrimson,
+          color: AppColors.brandPrimary,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -338,7 +338,7 @@ class _SelectedInterestsBar extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
-              child: GpaPrimaryButton(
+              child: KioskPrimaryButton(
                 label: 'Continuar',
                 icon: Icons.arrow_forward_rounded,
                 trailingIcon: true,
@@ -369,7 +369,7 @@ class _SelectedInterestsBar extends StatelessWidget {
           ),
           SizedBox(
             width: 210,
-            child: GpaPrimaryButton(
+            child: KioskPrimaryButton(
               label: 'Continuar',
               icon: Icons.arrow_forward_rounded,
               trailingIcon: true,
@@ -458,7 +458,7 @@ class _ExploreMoreOverlay extends StatelessWidget {
               if (compact) ...[
                 SizedBox(
                   width: double.infinity,
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Elegir otra área',
                     icon: Icons.add_rounded,
                     height: 58,
@@ -468,7 +468,7 @@ class _ExploreMoreOverlay extends StatelessWidget {
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaPrimaryButton(
+                  child: KioskPrimaryButton(
                     label: 'Continuar',
                     icon: Icons.arrow_forward_rounded,
                     trailingIcon: true,
@@ -481,7 +481,7 @@ class _ExploreMoreOverlay extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: GpaSecondaryButton(
+                      child: KioskSecondaryButton(
                         label: 'Elegir otra área',
                         icon: Icons.add_rounded,
                         height: 62,
@@ -490,7 +490,7 @@ class _ExploreMoreOverlay extends StatelessWidget {
                     ),
                     const SizedBox(width: 14),
                     Expanded(
-                      child: GpaPrimaryButton(
+                      child: KioskPrimaryButton(
                         label: 'Continuar',
                         icon: Icons.arrow_forward_rounded,
                         trailingIcon: true,

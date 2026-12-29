@@ -244,9 +244,7 @@ class _OptionContent extends StatelessWidget {
               : compact
               ? 6
               : 9,
-          child: largeDetailCard
-              ? Center(child: illustration)
-              : illustration,
+          child: largeDetailCard ? Center(child: illustration) : illustration,
         ),
         Positioned(
           left: 0,
@@ -286,7 +284,9 @@ class _OptionContent extends StatelessWidget {
                               ? Icons.check_circle_rounded
                               : Icons.add_circle_outline_rounded
                         : Icons.arrow_forward_rounded,
-                    color: selected ? AppColors.gpaCrimson : AppColors.graphite,
+                    color: selected
+                        ? AppColors.brandPrimary
+                        : AppColors.graphite,
                     size: compact ? 21 : 23,
                   ),
                 ],

@@ -6,8 +6,8 @@ import '../../../core/animations/app_motion.dart';
 import '../../../core/audio/sound_effect.dart';
 import '../../../core/layout/kiosk_layout.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/buttons/gpa_buttons.dart';
-import '../../../shared/mascot/gp_mascot.dart';
+import '../../../shared/buttons/kiosk_buttons.dart';
+import '../../../shared/mascot/mascot.dart';
 
 class AttractPage extends StatefulWidget {
   const AttractPage({required this.onStart, super.key});
@@ -23,7 +23,7 @@ class _AttractPageState extends State<AttractPage> {
   static const _ambientReactionDuration = Duration(milliseconds: 900);
   static const _ambientReactionInterval = Duration(seconds: 15);
 
-  GpMascotState _mascotState = GpMascotState.idle;
+  MascotState _mascotState = MascotState.idle;
   Timer? _welcomeTimer;
   Timer? _reactionResetTimer;
   Timer? _ambientReactionTimer;
@@ -38,10 +38,10 @@ class _AttractPageState extends State<AttractPage> {
 
   void _playWelcomeWave() {
     if (!mounted || _started) return;
-    _setMascotState(GpMascotState.wave);
+    _setMascotState(MascotState.wave);
     _reactionResetTimer = Timer(_welcomeWaveDuration, () {
       if (!mounted || _started) return;
-      _setMascotState(GpMascotState.idle);
+      _setMascotState(MascotState.idle);
       _scheduleAmbientReaction();
     });
   }
@@ -51,18 +51,18 @@ class _AttractPageState extends State<AttractPage> {
     _ambientReactionTimer = Timer(_ambientReactionInterval, () {
       if (!mounted || _started) return;
       _setMascotState(
-        _nextAmbientReactionIsWave ? GpMascotState.wave : GpMascotState.guide,
+        _nextAmbientReactionIsWave ? MascotState.wave : MascotState.guide,
       );
       _nextAmbientReactionIsWave = !_nextAmbientReactionIsWave;
       _reactionResetTimer = Timer(_ambientReactionDuration, () {
         if (!mounted || _started) return;
-        _setMascotState(GpMascotState.idle);
+        _setMascotState(MascotState.idle);
         _scheduleAmbientReaction();
       });
     });
   }
 
-  void _setMascotState(GpMascotState state) {
+  void _setMascotState(MascotState state) {
     if (mounted && _mascotState != state) {
       setState(() => _mascotState = state);
     }
@@ -72,7 +72,7 @@ class _AttractPageState extends State<AttractPage> {
     if (_started) return;
     _started = true;
     _cancelGreetingTimers();
-    _setMascotState(GpMascotState.wave);
+    _setMascotState(MascotState.wave);
     unawaited(_openRegistration());
   }
 
@@ -80,7 +80,7 @@ class _AttractPageState extends State<AttractPage> {
     await widget.onStart();
     if (!mounted) return;
     _started = false;
-    _setMascotState(GpMascotState.idle);
+    _setMascotState(MascotState.idle);
     _welcomeTimer = Timer(AppMotion.emphasis, _playWelcomeWave);
   }
 
@@ -105,7 +105,7 @@ class _AttractPageState extends State<AttractPage> {
                           width: 48,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.gpaCrimson,
+                            color: AppColors.brandPrimary,
                             borderRadius: BorderRadius.circular(99),
                           ),
                         ),
@@ -124,7 +124,7 @@ class _AttractPageState extends State<AttractPage> {
                         const SizedBox(height: 12),
                         SizedBox(
                           width: double.infinity,
-                          child: GpaPrimaryButton(
+                          child: KioskPrimaryButton(
                             label: 'Quiero conocer más',
                             icon: Icons.arrow_forward_rounded,
                             trailingIcon: true,
@@ -142,7 +142,7 @@ class _AttractPageState extends State<AttractPage> {
                 SizedBox(
                   width: 205,
                   child: Center(
-                    child: GpMascot(
+                    child: Mascot(
                       state: _mascotState,
                       size: 205,
                       alignment: Alignment.bottomCenter,
@@ -165,7 +165,7 @@ class _AttractPageState extends State<AttractPage> {
                     width: 58,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: AppColors.gpaCrimson,
+                      color: AppColors.brandPrimary,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -184,7 +184,7 @@ class _AttractPageState extends State<AttractPage> {
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
-                    child: GpaPrimaryButton(
+                    child: KioskPrimaryButton(
                       label: 'Quiero conocer más',
                       icon: Icons.arrow_forward_rounded,
                       trailingIcon: true,
@@ -196,7 +196,7 @@ class _AttractPageState extends State<AttractPage> {
                   ),
                   const SizedBox(height: 20),
                   Center(
-                    child: GpMascot(
+                    child: Mascot(
                       state: _mascotState,
                       size: mascotSize,
                       alignment: Alignment.bottomCenter,
@@ -227,7 +227,7 @@ class _AttractPageState extends State<AttractPage> {
                     width: 72,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: AppColors.gpaCrimson,
+                      color: AppColors.brandPrimary,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -246,7 +246,7 @@ class _AttractPageState extends State<AttractPage> {
                   const SizedBox(height: 34),
                   SizedBox(
                     width: 280,
-                    child: GpaPrimaryButton(
+                    child: KioskPrimaryButton(
                       label: 'Quiero conocer más',
                       icon: Icons.arrow_forward_rounded,
                       trailingIcon: true,
@@ -265,7 +265,7 @@ class _AttractPageState extends State<AttractPage> {
         SizedBox(
           width: mascotSize,
           child: Center(
-            child: GpMascot(
+            child: Mascot(
               state: _mascotState,
               size: mascotSize,
               alignment: Alignment.bottomCenter,

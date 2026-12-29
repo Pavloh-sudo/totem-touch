@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_surfaces.dart';
 
-class GpaSurfaceCard extends StatelessWidget {
-  const GpaSurfaceCard({
+class KioskSurfaceCard extends StatelessWidget {
+  const KioskSurfaceCard({
     required this.child,
     this.selected = false,
     this.padding,

@@ -8,8 +8,8 @@ class RegistrationSessionController extends ChangeNotifier {
   RegistrationSessionController({
     DateTime Function()? clock,
     String Function()? idGenerator,
-    String kioskId = 'kiosco-gpa-01',
-    String eventId = 'evento-gpa',
+    String kioskId = 'kiosco-01',
+    String eventId = 'evento-demo',
   }) : _clock = clock ?? DateTime.now,
        _idGenerator = idGenerator ?? _SessionIdGenerator().next,
        _kioskId = kioskId.trim(),
@@ -134,6 +134,6 @@ class _SessionIdGenerator {
         '${now.year.toString().padLeft(4, '0')}'
         '${now.month.toString().padLeft(2, '0')}'
         '${now.day.toString().padLeft(2, '0')}';
-    return 'GPA-$date-${_uuid.v4().toUpperCase()}';
+    return 'KIO-$date-${_uuid.v4().toUpperCase()}';
   }
 }

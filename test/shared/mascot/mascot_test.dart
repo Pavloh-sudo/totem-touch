@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/shared/mascot/gp_mascot.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/shared/mascot/mascot.dart';
 
 void main() {
   Widget testApp(
@@ -20,28 +20,28 @@ void main() {
     );
   }
 
-  GpMascot mascot({
-    GpMascotState state = GpMascotState.idle,
-    GpMascotContext mascotContext = GpMascotContext.defaultOutfit,
+  Mascot mascot({
+    MascotState state = MascotState.idle,
+    MascotContext mascotContext = MascotContext.defaultOutfit,
     double size = 240,
     bool playEntranceAnimation = true,
     bool enableIdleMotion = true,
     Widget? artwork,
     Key? key,
   }) {
-    return GpMascot(
+    return Mascot(
       key: key,
       state: state,
       mascotContext: mascotContext,
       size: size,
       playEntranceAnimation: playEntranceAnimation,
       enableIdleMotion: enableIdleMotion,
-      artwork: artwork ?? const Text('GP'),
+      artwork: artwork ?? const Text('Mascota'),
     );
   }
 
   Widget layeredArtwork() {
-    return GpMascot.layeredArtworkForTesting(
+    return Mascot.layeredArtworkForTesting(
       body: const Text('cuerpo'),
       head: const Text('cabeza'),
       openEyes: const Text('ojos abiertos'),
@@ -50,35 +50,36 @@ void main() {
     );
   }
 
-  testWidgets('carga las capas reales de GP cuando no recibe otro dibujo', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      testApp(
-        const GpMascot(playEntranceAnimation: false, enableIdleMotion: false),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 50));
+  testWidgets(
+    'carga las capas reales de la mascota cuando no recibe otro dibujo',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          const Mascot(playEntranceAnimation: false, enableIdleMotion: false),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
 
-    const idleLayers = [
-      'body.png',
-      'head.png',
-      'eyes_open.png',
-      'mouth_neutral.png',
-      'arm_left_idle.png',
-      'arm_right_idle.png',
-      'shadow.png',
-    ];
-    for (final layer in idleLayers) {
-      expect(find.byKey(ValueKey('gp-layer-$layer')), findsOneWidget);
-    }
-    expect(tester.takeException(), isNull);
-  });
+      const idleLayers = [
+        'body.png',
+        'head.png',
+        'eyes_open.png',
+        'mouth_neutral.png',
+        'arm_left_idle.png',
+        'arm_right_idle.png',
+        'shadow.png',
+      ];
+      for (final layer in idleLayers) {
+        expect(find.byKey(ValueKey('mascot-layer-$layer')), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('wave, guide y celebrate usan sus brazos independientes', (
     tester,
   ) async {
-    var state = GpMascotState.idle;
+    var state = MascotState.idle;
     late StateSetter update;
 
     await tester.pumpWidget(
@@ -86,7 +87,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return GpMascot(
+            return Mascot(
               state: state,
               playEntranceAnimation: false,
               enableIdleMotion: false,
@@ -96,31 +97,31 @@ void main() {
       ),
     );
 
-    update(() => state = GpMascotState.wave);
+    update(() => state = MascotState.wave);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 550));
     expect(
-      find.byKey(const ValueKey('gp-layer-arm_right_wave.png')),
+      find.byKey(const ValueKey('mascot-layer-arm_right_wave.png')),
       findsOneWidget,
     );
 
-    update(() => state = GpMascotState.guide);
+    update(() => state = MascotState.guide);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 550));
     expect(
-      find.byKey(const ValueKey('gp-layer-arm_right_guide.png')),
+      find.byKey(const ValueKey('mascot-layer-arm_right_guide.png')),
       findsOneWidget,
     );
 
-    update(() => state = GpMascotState.celebrate);
+    update(() => state = MascotState.celebrate);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(
-      find.byKey(const ValueKey('gp-layer-arm_left_celebrate.png')),
+      find.byKey(const ValueKey('mascot-layer-arm_left_celebrate.png')),
       findsOneWidget,
     );
     expect(
-      find.byKey(const ValueKey('gp-layer-arm_right_celebrate.png')),
+      find.byKey(const ValueKey('mascot-layer-arm_right_celebrate.png')),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -129,7 +130,7 @@ void main() {
   testWidgets('thinking y error cambian solamente la expresión de la cara', (
     tester,
   ) async {
-    var state = GpMascotState.thinking;
+    var state = MascotState.thinking;
     late StateSetter update;
 
     await tester.pumpWidget(
@@ -137,7 +138,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return GpMascot(
+            return Mascot(
               state: state,
               playEntranceAnimation: false,
               enableIdleMotion: false,
@@ -148,15 +149,15 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 600));
     expect(
-      find.byKey(const ValueKey('gp-layer-mouth_thinking.png')),
+      find.byKey(const ValueKey('mascot-layer-mouth_thinking.png')),
       findsOneWidget,
     );
 
-    update(() => state = GpMascotState.error);
+    update(() => state = MascotState.error);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 325));
     expect(
-      find.byKey(const ValueKey('gp-layer-mouth_error.png')),
+      find.byKey(const ValueKey('mascot-layer-mouth_error.png')),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -165,9 +166,9 @@ void main() {
   testWidgets('conserva los valores predeterminados', (tester) async {
     await tester.pumpWidget(testApp(mascot()));
 
-    final widget = tester.widget<GpMascot>(find.byType(GpMascot));
-    expect(widget.state, GpMascotState.idle);
-    expect(widget.mascotContext, GpMascotContext.defaultOutfit);
+    final widget = tester.widget<Mascot>(find.byType(Mascot));
+    expect(widget.state, MascotState.idle);
+    expect(widget.mascotContext, MascotContext.defaultOutfit);
     expect(widget.size, 240);
     expect(widget.enableIdleMotion, isTrue);
     expect(widget.playEntranceAnimation, isTrue);
@@ -176,8 +177,8 @@ void main() {
   testWidgets('reacciona a cambios de estado y contexto sin desmontarse', (
     tester,
   ) async {
-    var state = GpMascotState.idle;
-    var mascotContext = GpMascotContext.defaultOutfit;
+    var state = MascotState.idle;
+    var mascotContext = MascotContext.defaultOutfit;
     late StateSetter update;
 
     await tester.pumpWidget(
@@ -193,24 +194,27 @@ void main() {
     await tester.pump(AppMotion.emphasis);
 
     update(() {
-      state = GpMascotState.celebrate;
-      mascotContext = GpMascotContext.careers;
+      state = MascotState.celebrate;
+      mascotContext = MascotContext.careers;
     });
     await tester.pump();
 
-    final updated = tester.widget<GpMascot>(find.byType(GpMascot));
-    expect(updated.state, GpMascotState.celebrate);
-    expect(updated.mascotContext, GpMascotContext.careers);
-    expect(find.byKey(const ValueKey('gp-context-careers')), findsOneWidget);
+    final updated = tester.widget<Mascot>(find.byType(Mascot));
+    expect(updated.state, MascotState.celebrate);
+    expect(updated.mascotContext, MascotContext.careers);
+    expect(
+      find.byKey(const ValueKey('mascot-context-careers')),
+      findsOneWidget,
+    );
 
     await tester.pump(const Duration(milliseconds: 1250));
     expect(tester.takeException(), isNull);
 
-    update(() => state = GpMascotState.idle);
+    update(() => state = MascotState.idle);
     await tester.pump();
-    final backToIdle = tester.widget<GpMascot>(find.byType(GpMascot));
-    expect(backToIdle.state, GpMascotState.idle);
-    expect(backToIdle.mascotContext, GpMascotContext.careers);
+    final backToIdle = tester.widget<Mascot>(find.byType(Mascot));
+    expect(backToIdle.state, MascotState.idle);
+    expect(backToIdle.mascotContext, MascotContext.careers);
   });
 
   testWidgets('un rebuild normal no repite la entrada', (tester) async {
@@ -231,7 +235,7 @@ void main() {
 
     Opacity entrance() {
       return tester.widget<Opacity>(
-        find.byKey(const ValueKey('gp-entrance-opacity')),
+        find.byKey(const ValueKey('mascot-entrance-opacity')),
       );
     }
 
@@ -246,7 +250,7 @@ void main() {
     await tester.pump();
 
     final entrance = tester.widget<Opacity>(
-      find.byKey(const ValueKey('gp-entrance-opacity')),
+      find.byKey(const ValueKey('mascot-entrance-opacity')),
     );
     expect(entrance.opacity, 1);
 
@@ -263,13 +267,13 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             mascot(
-              key: const ValueKey('small-gp'),
+              key: const ValueKey('small-mascot'),
               size: 80,
               playEntranceAnimation: false,
               enableIdleMotion: false,
             ),
             mascot(
-              key: const ValueKey('large-gp'),
+              key: const ValueKey('large-mascot'),
               size: 320,
               playEntranceAnimation: false,
               enableIdleMotion: false,
@@ -280,11 +284,11 @@ void main() {
     );
 
     expect(
-      tester.getSize(find.byKey(const ValueKey('small-gp'))),
+      tester.getSize(find.byKey(const ValueKey('small-mascot'))),
       const Size.square(80),
     );
     expect(
-      tester.getSize(find.byKey(const ValueKey('large-gp'))),
+      tester.getSize(find.byKey(const ValueKey('large-mascot'))),
       const Size.square(320),
     );
   });
@@ -293,12 +297,12 @@ void main() {
     tester,
   ) async {
     const combinations = [
-      (GpMascotState.idle, GpMascotContext.defaultOutfit),
-      (GpMascotState.guide, GpMascotContext.robotics),
-      (GpMascotState.thinking, GpMascotContext.software),
-      (GpMascotState.celebrate, GpMascotContext.careers),
-      (GpMascotState.error, GpMascotContext.manufacturing),
-      (GpMascotState.wave, GpMascotContext.defaultOutfit),
+      (MascotState.idle, MascotContext.defaultOutfit),
+      (MascotState.guide, MascotContext.robotics),
+      (MascotState.thinking, MascotContext.software),
+      (MascotState.celebrate, MascotContext.careers),
+      (MascotState.error, MascotContext.manufacturing),
+      (MascotState.wave, MascotContext.defaultOutfit),
     ];
 
     for (final combination in combinations) {
@@ -313,7 +317,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 1300));
 
-      final current = tester.widget<GpMascot>(find.byType(GpMascot));
+      final current = tester.widget<Mascot>(find.byType(Mascot));
       expect(current.state, combination.$1);
       expect(current.mascotContext, combination.$2);
       expect(tester.takeException(), isNull);
@@ -333,11 +337,11 @@ void main() {
   testWidgets('el idle conserva su layout durante 60 segundos', (tester) async {
     await tester.pumpWidget(testApp(mascot(artwork: layeredArtwork())));
     await tester.pump(AppMotion.emphasis);
-    final initialRect = tester.getRect(find.byType(GpMascot));
+    final initialRect = tester.getRect(find.byType(Mascot));
 
     for (var second = 0; second < 60; second++) {
       await tester.pump(const Duration(seconds: 1));
-      expect(tester.getRect(find.byType(GpMascot)), initialRect);
+      expect(tester.getRect(find.byType(Mascot)), initialRect);
       expect(tester.takeException(), isNull);
     }
 

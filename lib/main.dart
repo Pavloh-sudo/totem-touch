@@ -6,5 +6,5 @@ import 'app/app.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  runApp(const KioscoGpaApp());
+  runApp(const KioscoApp());
 }

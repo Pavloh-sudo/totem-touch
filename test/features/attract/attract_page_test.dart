@@ -2,18 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/app/kiosk_shell.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/core/configuration/kiosk_configuration.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/features/attract/presentation/attract_page.dart';
-import 'package:kiosco_gpa/shared/mascot/gp_mascot.dart';
+import 'package:kiosco_demo/app/kiosk_shell.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/core/configuration/kiosk_configuration.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/features/attract/presentation/attract_page.dart';
+import 'package:kiosco_demo/shared/mascot/mascot.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
 void main() {
-  testWidgets('GP entra, saluda y después vuelve a idle', (tester) async {
+  testWidgets('Mascota entra, saluda y después vuelve a idle', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1024, 768);
     addTearDown(tester.view.reset);
@@ -33,18 +33,18 @@ void main() {
       ),
     );
 
-    GpMascot mascot() => tester.widget<GpMascot>(find.byType(GpMascot));
+    Mascot mascot() => tester.widget<Mascot>(find.byType(Mascot));
 
-    expect(mascot().state, GpMascotState.idle);
+    expect(mascot().state, MascotState.idle);
     await tester.pump(AppMotion.emphasis);
-    expect(mascot().state, GpMascotState.wave);
+    expect(mascot().state, MascotState.wave);
     await tester.pump(const Duration(milliseconds: 920));
-    expect(mascot().state, GpMascotState.idle);
+    expect(mascot().state, MascotState.idle);
     await tester.pump(const Duration(seconds: 15));
-    expect(mascot().state, GpMascotState.guide);
+    expect(mascot().state, MascotState.guide);
   });
 
-  testWidgets('el CTA usa selección y GP reacciona', (tester) async {
+  testWidgets('el CTA usa selección y la mascota reacciona', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1024, 768);
     addTearDown(tester.view.reset);
@@ -70,10 +70,7 @@ void main() {
 
     expect(controller.isUnlocked, isTrue);
     expect(engine.playCalls.single.$1, 'audio/ui_select.wav');
-    expect(
-      tester.widget<GpMascot>(find.byType(GpMascot)).state,
-      GpMascotState.wave,
-    );
+    expect(tester.widget<Mascot>(find.byType(Mascot)).state, MascotState.wave);
     navigation.complete();
     await tester.pump();
   });

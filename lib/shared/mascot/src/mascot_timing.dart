@@ -1,24 +1,24 @@
-part of '../gp_mascot.dart';
+part of '../mascot.dart';
 
-abstract final class _GpMascotTiming {
+abstract final class _MascotTiming {
   static const breathing = Duration(milliseconds: 3200);
   static const entrance = AppMotion.emphasis;
   static const contextChange = AppMotion.standard;
 
-  static Duration reaction(GpMascotState state) {
+  static Duration reaction(MascotState state) {
     return switch (state) {
-      GpMascotState.idle => Duration.zero,
-      GpMascotState.wave => const Duration(milliseconds: 900),
-      GpMascotState.thinking => const Duration(milliseconds: 600),
-      GpMascotState.guide => const Duration(milliseconds: 550),
-      GpMascotState.celebrate => const Duration(milliseconds: 1200),
-      GpMascotState.error => const Duration(milliseconds: 650),
+      MascotState.idle => Duration.zero,
+      MascotState.wave => const Duration(milliseconds: 900),
+      MascotState.thinking => const Duration(milliseconds: 600),
+      MascotState.guide => const Duration(milliseconds: 550),
+      MascotState.celebrate => const Duration(milliseconds: 1200),
+      MascotState.error => const Duration(milliseconds: 650),
     };
   }
 }
 
-class _GpMascotRandom {
-  _GpMascotRandom([math.Random? random]) : _random = random ?? math.Random();
+class _MascotRandom {
+  _MascotRandom([math.Random? random]) : _random = random ?? math.Random();
 
   final math.Random _random;
 

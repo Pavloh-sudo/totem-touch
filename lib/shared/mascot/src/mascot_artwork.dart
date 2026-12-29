@@ -1,7 +1,7 @@
-part of '../gp_mascot.dart';
+part of '../mascot.dart';
 
-class _GpArtworkLayers extends StatelessWidget {
-  const _GpArtworkLayers({
+class _ArtworkLayers extends StatelessWidget {
+  const _ArtworkLayers({
     required this.body,
     required this.head,
     required this.openEyes,
@@ -55,7 +55,7 @@ class _GpArtworkLayers extends StatelessWidget {
   }
 
   Widget animated({
-    required GpMascotState state,
+    required MascotState state,
     required double reactionProgress,
     required bool reduceMotion,
     required bool eyesClosed,
@@ -69,27 +69,27 @@ class _GpArtworkLayers extends StatelessWidget {
         : math.sin(math.pi * reactionProgress).clamp(0.0, 1.0);
 
     final poseWeight = switch (state) {
-      GpMascotState.wave ||
-      GpMascotState.celebrate ||
-      GpMascotState.error => oneShotWeight,
-      GpMascotState.thinking || GpMascotState.guide => persistentWeight,
-      GpMascotState.idle => 0.0,
+      MascotState.wave ||
+      MascotState.celebrate ||
+      MascotState.error => oneShotWeight,
+      MascotState.thinking || MascotState.guide => persistentWeight,
+      MascotState.idle => 0.0,
     };
 
     final leftArmTarget = switch (state) {
-      GpMascotState.celebrate => armLeftCelebrate,
+      MascotState.celebrate => armLeftCelebrate,
       _ => null,
     };
     final rightArmTarget = switch (state) {
-      GpMascotState.wave => armRightWave,
-      GpMascotState.guide => armRightGuide,
-      GpMascotState.celebrate => armRightCelebrate,
+      MascotState.wave => armRightWave,
+      MascotState.guide => armRightGuide,
+      MascotState.celebrate => armRightCelebrate,
       _ => null,
     };
     final mouthTarget = switch (state) {
-      GpMascotState.wave || GpMascotState.celebrate => mouthSmile,
-      GpMascotState.thinking => mouthThinking,
-      GpMascotState.error => mouthError,
+      MascotState.wave || MascotState.celebrate => mouthSmile,
+      MascotState.thinking => mouthThinking,
+      MascotState.error => mouthError,
       _ => null,
     };
 
@@ -97,19 +97,19 @@ class _GpArtworkLayers extends StatelessWidget {
         ? 0.0
         : math.sin(reactionProgress * math.pi * 5) * poseWeight;
     final leftArmAngle = switch (state) {
-      GpMascotState.celebrate => -armPulse * 3 * math.pi / 180,
+      MascotState.celebrate => -armPulse * 3 * math.pi / 180,
       _ => 0.0,
     };
     final rightArmAngle = switch (state) {
-      GpMascotState.wave => armPulse * 5 * math.pi / 180,
-      GpMascotState.guide => -persistentWeight * 2 * math.pi / 180,
-      GpMascotState.celebrate => armPulse * 3 * math.pi / 180,
+      MascotState.wave => armPulse * 5 * math.pi / 180,
+      MascotState.guide => -persistentWeight * 2 * math.pi / 180,
+      MascotState.celebrate => armPulse * 3 * math.pi / 180,
       _ => 0.0,
     };
     final stateHeadAngle = switch (state) {
-      GpMascotState.thinking => -persistentWeight * 2.5 * math.pi / 180,
-      GpMascotState.guide => persistentWeight * 0.8 * math.pi / 180,
-      GpMascotState.error when !reduceMotion =>
+      MascotState.thinking => -persistentWeight * 2.5 * math.pi / 180,
+      MascotState.guide => persistentWeight * 0.8 * math.pi / 180,
+      MascotState.error when !reduceMotion =>
         math.sin(reactionProgress * math.pi * 3) *
             oneShotWeight *
             0.8 *
@@ -191,7 +191,7 @@ class _GpArtworkLayers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return animated(
-      state: GpMascotState.idle,
+      state: MascotState.idle,
       reactionProgress: 0,
       reduceMotion: false,
       eyesClosed: false,

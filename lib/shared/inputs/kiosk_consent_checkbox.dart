@@ -9,8 +9,8 @@ import '../../core/layout/kiosk_layout.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 
-class GpaConsentCheckbox extends StatefulWidget {
-  const GpaConsentCheckbox({
+class KioskConsentCheckbox extends StatefulWidget {
+  const KioskConsentCheckbox({
     required this.value,
     required this.onChanged,
     super.key,
@@ -20,10 +20,10 @@ class GpaConsentCheckbox extends StatefulWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  State<GpaConsentCheckbox> createState() => _GpaConsentCheckboxState();
+  State<KioskConsentCheckbox> createState() => _KioskConsentCheckboxState();
 }
 
-class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
+class _KioskConsentCheckboxState extends State<KioskConsentCheckbox>
     with SingleTickerProviderStateMixin {
   late final AnimationController _checkController;
   late final Animation<double> _checkScale;
@@ -45,7 +45,7 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
   }
 
   @override
-  void didUpdateWidget(covariant GpaConsentCheckbox oldWidget) {
+  void didUpdateWidget(covariant KioskConsentCheckbox oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value == widget.value) return;
     if (widget.value) {
@@ -70,7 +70,7 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
     final compact = KioskLayoutScope.of(context).isCompact;
     return Semantics(
       checked: widget.value,
-      label: 'Acepto compartir mis datos con Grupo GPA. Campo requerido',
+      label: 'Acepto compartir mis datos con Empresa Demo. Campo requerido',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _toggle,
@@ -81,12 +81,12 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           decoration: BoxDecoration(
             color: widget.value
-                ? AppColors.gpaCrimson.withValues(alpha: 0.055)
+                ? AppColors.brandPrimary.withValues(alpha: 0.055)
                 : AppColors.pureWhite,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: widget.value
-                  ? AppColors.gpaCrimson
+                  ? AppColors.brandPrimary
                   : AppColors.steel.withValues(alpha: 0.55),
               width: widget.value ? 1.8 : 1.2,
             ),
@@ -100,12 +100,12 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
                 height: 30,
                 decoration: BoxDecoration(
                   color: widget.value
-                      ? AppColors.gpaCrimson
+                      ? AppColors.brandPrimary
                       : AppColors.pureWhite,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: widget.value
-                        ? AppColors.gpaCrimson
+                        ? AppColors.brandPrimary
                         : AppColors.steel,
                     width: 1.6,
                   ),
@@ -129,7 +129,7 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Acepto compartir mis datos con Grupo GPA y recibir '
+                            'Acepto compartir mis datos con Empresa Demo y recibir '
                             'información relacionada con los temas que seleccione.',
                             style: AppTypography.label.copyWith(
                               color: AppColors.carbon,
@@ -144,7 +144,7 @@ class _GpaConsentCheckboxState extends State<GpaConsentCheckbox>
                         children: [
                           Expanded(
                             child: Text(
-                              'Acepto compartir mis datos con Grupo GPA y recibir '
+                              'Acepto compartir mis datos con Empresa Demo y recibir '
                               'información relacionada con los temas que seleccione.',
                               style: AppTypography.label.copyWith(
                                 color: AppColors.carbon,
@@ -179,13 +179,13 @@ class _RequiredBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.gpaCrimson.withValues(alpha: 0.09),
+        color: AppColors.brandPrimary.withValues(alpha: 0.09),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         'Requerido',
         style: AppTypography.auxiliary.copyWith(
-          color: AppColors.gpaCrimson,
+          color: AppColors.brandPrimary,
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),

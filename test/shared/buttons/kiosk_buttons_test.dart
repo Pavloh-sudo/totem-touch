@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/shared/buttons/gpa_buttons.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/shared/buttons/kiosk_buttons.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -23,7 +23,7 @@ void main() {
 
     await tester.pumpWidget(
       testApp(
-        GpaPrimaryButton(
+        KioskPrimaryButton(
           label: 'Quiero conocer más',
           unlockSound: true,
           onPressed: () {},
@@ -46,13 +46,13 @@ void main() {
 
     await tester.pumpWidget(
       testApp(
-        GpaPrimaryButton(label: 'Continuar', onPressed: () {}),
+        KioskPrimaryButton(label: 'Continuar', onPressed: () {}),
         controller,
       ),
     );
-    final initialSize = tester.getSize(find.byType(GpaPrimaryButton));
+    final initialSize = tester.getSize(find.byType(KioskPrimaryButton));
     final gesture = await tester.startGesture(
-      tester.getCenter(find.byType(GpaPrimaryButton)),
+      tester.getCenter(find.byType(KioskPrimaryButton)),
     );
     await tester.pump(AppMotion.touchDown);
 
@@ -60,12 +60,12 @@ void main() {
       tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,
       0.975,
     );
-    expect(tester.getSize(find.byType(GpaPrimaryButton)), initialSize);
+    expect(tester.getSize(find.byType(KioskPrimaryButton)), initialSize);
 
     await gesture.up();
     await tester.pump(AppMotion.touchUp);
     expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1);
-    expect(tester.getSize(find.byType(GpaPrimaryButton)), initialSize);
+    expect(tester.getSize(find.byType(KioskPrimaryButton)), initialSize);
   });
 
   testWidgets('muestra loading, disabled y success con el mismo sistema', (
@@ -80,20 +80,20 @@ void main() {
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            GpaPrimaryButton(
+            KioskPrimaryButton(
               label: 'Guardando',
-              state: GpaButtonState.loading,
+              state: KioskButtonState.loading,
               onPressed: () => presses++,
             ),
-            GpaSecondaryButton(
+            KioskSecondaryButton(
               label: 'Desactivado',
-              state: GpaButtonState.disabled,
+              state: KioskButtonState.disabled,
               onPressed: () => presses++,
             ),
-            GpaIconButton(
+            KioskIconButton(
               icon: Icons.close,
               semanticLabel: 'Correcto',
-              state: GpaButtonState.success,
+              state: KioskButtonState.success,
               onPressed: () => presses++,
             ),
           ],

@@ -7,8 +7,8 @@ import '../core/audio/sound_controller.dart';
 import '../core/configuration/asset_paths.dart';
 import '../core/configuration/kiosk_configuration.dart';
 import '../core/layout/kiosk_layout.dart';
-import '../shared/buttons/gpa_buttons.dart';
-import '../shared/feedback/gpa_progress_indicator.dart';
+import '../shared/buttons/kiosk_buttons.dart';
+import '../shared/feedback/kiosk_progress_indicator.dart';
 
 class KioskHeader extends StatelessWidget {
   const KioskHeader({
@@ -41,11 +41,11 @@ class KioskHeader extends StatelessWidget {
               _AdminLogoHold(
                 onHeld: onLogoHeld,
                 child: Image.asset(
-                  AssetPaths.gpaLogo,
+                  AssetPaths.brandLogo,
                   width: logoSize,
                   height: logoSize,
                   fit: BoxFit.contain,
-                  semanticLabel: 'GPA',
+                  semanticLabel: 'Empresa Demo',
                 ),
               ),
               const SizedBox(width: 10),
@@ -54,7 +54,7 @@ class KioskHeader extends StatelessWidget {
                   duration: AppMotion.standard,
                   child: progressStage == null
                       ? const SizedBox.shrink()
-                      : GpaProgressIndicator(
+                      : KioskProgressIndicator(
                           key: ValueKey(progressStage),
                           stage: progressStage!,
                         ),
@@ -65,7 +65,7 @@ class KioskHeader extends StatelessWidget {
                 listenable: soundController,
                 builder: (context, child) {
                   final muted = soundController.isMuted;
-                  return GpaIconButton(
+                  return KioskIconButton(
                     icon: muted
                         ? Icons.volume_off_rounded
                         : Icons.volume_up_rounded,
@@ -96,11 +96,11 @@ class KioskHeader extends StatelessWidget {
               child: _AdminLogoHold(
                 onHeld: onLogoHeld,
                 child: Image.asset(
-                  AssetPaths.gpaLogo,
+                  AssetPaths.brandLogo,
                   width: logoSize,
                   height: logoSize,
                   fit: BoxFit.contain,
-                  semanticLabel: 'GPA',
+                  semanticLabel: 'Empresa Demo',
                 ),
               ),
             ),
@@ -110,7 +110,7 @@ class KioskHeader extends StatelessWidget {
               switchOutCurve: AppMotion.standardCurve,
               child: progressStage == null
                   ? const SizedBox.shrink()
-                  : GpaProgressIndicator(
+                  : KioskProgressIndicator(
                       key: ValueKey(progressStage),
                       stage: progressStage!,
                     ),
@@ -126,7 +126,7 @@ class KioskHeader extends StatelessWidget {
                 listenable: soundController,
                 builder: (context, child) {
                   final muted = soundController.isMuted;
-                  return GpaIconButton(
+                  return KioskIconButton(
                     icon: muted
                         ? Icons.volume_off_rounded
                         : Icons.volume_up_rounded,

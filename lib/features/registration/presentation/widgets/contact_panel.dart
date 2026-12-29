@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/layout/kiosk_layout.dart';
-import '../../../../shared/buttons/gpa_buttons.dart';
-import '../../../../shared/inputs/gpa_consent_checkbox.dart';
-import '../../../../shared/inputs/gpa_touch_field.dart';
-import '../../../../shared/mascot/gp_mascot.dart';
+import '../../../../shared/buttons/kiosk_buttons.dart';
+import '../../../../shared/inputs/kiosk_consent_checkbox.dart';
+import '../../../../shared/inputs/kiosk_touch_field.dart';
+import '../../../../shared/mascot/mascot.dart';
 import 'registration_heading.dart';
 
 class ContactPanel extends StatelessWidget {
@@ -56,10 +56,10 @@ class ContactPanel extends StatelessWidget {
             const RegistrationHeading(
               title: 'Queremos conocerte',
               subtitle: '¿Dónde podemos compartirte información?',
-              mascotState: GpMascotState.guide,
+              mascotState: MascotState.guide,
             ),
             const SizedBox(height: 6),
-            GpaTouchField(
+            KioskTouchField(
               controller: emailController,
               focusNode: emailFocus,
               label: 'Correo electrónico',
@@ -69,7 +69,7 @@ class ContactPanel extends StatelessWidget {
               onTap: onEmailTap,
             ),
             const SizedBox(height: 4),
-            GpaTouchField(
+            KioskTouchField(
               controller: phoneController,
               focusNode: phoneFocus,
               label: 'Teléfono',
@@ -79,7 +79,7 @@ class ContactPanel extends StatelessWidget {
               onTap: onPhoneTap,
             ),
             const SizedBox(height: 4),
-            GpaConsentCheckbox(
+            KioskConsentCheckbox(
               value: acceptsInformation,
               onChanged: onConsentChanged,
             ),
@@ -87,7 +87,7 @@ class ContactPanel extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Volver',
                     icon: Icons.arrow_back_rounded,
                     height: 60,
@@ -97,14 +97,14 @@ class ContactPanel extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: GpaPrimaryButton(
+                  child: KioskPrimaryButton(
                     label: openingNextScreen ? 'Continuando' : 'Continuar',
                     icon: Icons.arrow_forward_rounded,
                     trailingIcon: true,
                     height: 60,
                     state: openingNextScreen
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     sound: SoundEffect.selection,
                     onPressed: contactValid && !openingNextScreen
                         ? onContinue
@@ -125,14 +125,14 @@ class ContactPanel extends StatelessWidget {
         const RegistrationHeading(
           title: 'Queremos conocerte',
           subtitle: '¿Dónde podemos compartirte información?',
-          mascotState: GpMascotState.guide,
+          mascotState: MascotState.guide,
         ),
         const SizedBox(height: 8),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: GpaTouchField(
+              child: KioskTouchField(
                 controller: emailController,
                 focusNode: emailFocus,
                 label: 'Correo electrónico',
@@ -144,7 +144,7 @@ class ContactPanel extends StatelessWidget {
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: GpaTouchField(
+              child: KioskTouchField(
                 controller: phoneController,
                 focusNode: phoneFocus,
                 label: 'Teléfono',
@@ -157,7 +157,7 @@ class ContactPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        GpaConsentCheckbox(
+        KioskConsentCheckbox(
           value: acceptsInformation,
           onChanged: onConsentChanged,
         ),
@@ -168,7 +168,7 @@ class ContactPanel extends StatelessWidget {
           children: [
             SizedBox(
               width: 170,
-              child: GpaSecondaryButton(
+              child: KioskSecondaryButton(
                 label: 'Volver',
                 icon: Icons.arrow_back_rounded,
                 height: 64,
@@ -178,14 +178,14 @@ class ContactPanel extends StatelessWidget {
             ),
             SizedBox(
               width: 220,
-              child: GpaPrimaryButton(
+              child: KioskPrimaryButton(
                 label: openingNextScreen ? 'Continuando' : 'Continuar',
                 icon: Icons.arrow_forward_rounded,
                 trailingIcon: true,
                 height: 64,
                 state: openingNextScreen
-                    ? GpaButtonState.loading
-                    : GpaButtonState.normal,
+                    ? KioskButtonState.loading
+                    : KioskButtonState.normal,
                 sound: SoundEffect.selection,
                 onPressed: contactValid && !openingNextScreen
                     ? onContinue

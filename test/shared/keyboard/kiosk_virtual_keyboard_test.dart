@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/audio/sound_controller.dart';
-import 'package:kiosco_gpa/shared/keyboard/gpa_virtual_keyboard.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/audio/sound_controller.dart';
+import 'package:kiosco_demo/shared/keyboard/kiosk_virtual_keyboard.dart';
 
 import '../../helpers/fake_sound_playback_engine.dart';
 
@@ -23,9 +23,9 @@ void main() {
               return Scaffold(
                 body: Align(
                   alignment: Alignment.bottomCenter,
-                  child: GpaVirtualKeyboard(
+                  child: KioskVirtualKeyboard(
                     visible: visible,
-                    layout: GpaKeyboardLayout.text,
+                    layout: KioskKeyboardLayout.text,
                     onText: (_) {},
                     onBackspace: () {},
                     onDone: () {},
@@ -39,7 +39,7 @@ void main() {
     );
 
     double height() => tester
-        .getSize(find.byKey(const ValueKey('gpa-virtual-keyboard-space')))
+        .getSize(find.byKey(const ValueKey('kiosk-virtual-keyboard-space')))
         .height;
 
     expect(height(), 0);
@@ -71,9 +71,9 @@ void main() {
         home: SoundControllerScope(
           controller: controller,
           child: Scaffold(
-            body: GpaVirtualKeyboard(
+            body: KioskVirtualKeyboard(
               visible: true,
-              layout: GpaKeyboardLayout.email,
+              layout: KioskKeyboardLayout.email,
               onText: (text) => value += text,
               onBackspace: () {},
               onDone: () {},
@@ -124,9 +124,9 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: GpaVirtualKeyboard(
+          body: KioskVirtualKeyboard(
             visible: true,
-            layout: GpaKeyboardLayout.text,
+            layout: KioskKeyboardLayout.text,
             onText: (_) {},
             onBackspace: () {},
             onDone: () {},
@@ -161,9 +161,9 @@ void main() {
         home: SoundControllerScope(
           controller: controller,
           child: Scaffold(
-            body: GpaVirtualKeyboard(
+            body: KioskVirtualKeyboard(
               visible: true,
-              layout: GpaKeyboardLayout.numeric,
+              layout: KioskKeyboardLayout.numeric,
               onText: (_) {},
               onBackspace: () => deletions++,
               onDone: () {},

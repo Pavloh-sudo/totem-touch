@@ -103,7 +103,7 @@ class _TechnicalSplash extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              AssetPaths.gpaLogo,
+              AssetPaths.brandLogo,
               width: 118,
               height: 118,
               fit: BoxFit.contain,
@@ -114,7 +114,7 @@ class _TechnicalSplash extends StatelessWidget {
               height: 28,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: AppColors.gpaCrimson,
+                color: AppColors.brandPrimary,
               ),
             ),
           ],

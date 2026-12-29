@@ -11,11 +11,11 @@ import '../../../core/session/registration_session_controller.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../data/export/gpa_excel_exporter.dart';
+import '../../../data/export/kiosk_excel_exporter.dart';
 import '../../../data/models/kiosk_identity.dart';
 import '../../../data/repositories/interest_submission_repository.dart';
-import '../../../shared/buttons/gpa_buttons.dart';
-import '../../../shared/keyboard/gpa_virtual_keyboard.dart';
+import '../../../shared/buttons/kiosk_buttons.dart';
+import '../../../shared/keyboard/kiosk_virtual_keyboard.dart';
 import 'widgets/admin_records_dialog.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -28,7 +28,7 @@ class AdminScreen extends StatefulWidget {
   });
 
   final InterestSubmissionRepository repository;
-  final GpaExcelExporter exporter;
+  final KioskExcelExporter exporter;
   final RegistrationSessionController sessionController;
   final VoidCallback onBack;
 
@@ -298,7 +298,7 @@ class _AdminScreenState extends State<AdminScreen> {
           content: Text(message),
           backgroundColor: success
               ? AppColors.successGreen
-              : AppColors.gpaCrimson,
+              : AppColors.brandPrimary,
         ),
       );
   }
@@ -382,35 +382,35 @@ class _AdminScreenState extends State<AdminScreen> {
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaPrimaryButton(
+                  child: KioskPrimaryButton(
                     label: 'Exportar Excel',
                     icon: Icons.download_rounded,
                     height: 58,
                     state: _exporting
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _exporting ? null : _export,
                   ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: _openingRecords
                         ? 'Abriendo registros'
                         : 'Gestionar registros',
                     icon: Icons.manage_search_rounded,
                     height: 58,
                     state: _openingRecords
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _openingRecords ? null : _manageRecords,
                   ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: _exitingFullscreen
                         ? 'Cambiando pantalla completa'
                         : _fullscreenActive
@@ -421,15 +421,15 @@ class _AdminScreenState extends State<AdminScreen> {
                         : Icons.fullscreen_rounded,
                     height: 58,
                     state: _exitingFullscreen
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _exitingFullscreen ? null : _toggleFullscreen,
                   ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Probar sonido',
                     icon: Icons.volume_up_rounded,
                     height: 58,
@@ -439,15 +439,15 @@ class _AdminScreenState extends State<AdminScreen> {
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: _checkingConnections
                         ? 'Revisando estados'
                         : 'Revisar estados',
                     icon: Icons.sync_rounded,
                     height: 58,
                     state: _checkingConnections
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _checkingConnections
                         ? null
                         : () => _reviewStatuses(),
@@ -456,7 +456,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Volver al kiosco',
                     icon: Icons.arrow_back_rounded,
                     height: 58,
@@ -464,7 +464,7 @@ class _AdminScreenState extends State<AdminScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                GpaDangerButton(
+                KioskDangerButton(
                   label: _clearingRecords
                       ? 'Reiniciando registros'
                       : 'Reiniciar registros de prueba',
@@ -472,8 +472,8 @@ class _AdminScreenState extends State<AdminScreen> {
                   height: 58,
                   expand: true,
                   state: _clearingRecords
-                      ? GpaButtonState.loading
-                      : GpaButtonState.normal,
+                      ? KioskButtonState.loading
+                      : KioskButtonState.normal,
                   onPressed: _clearingRecords ? null : _requestRecordsReset,
                 ),
                 const SizedBox(height: 12),
@@ -549,33 +549,33 @@ class _AdminScreenState extends State<AdminScreen> {
             Row(
               children: [
                 Expanded(
-                  child: GpaPrimaryButton(
+                  child: KioskPrimaryButton(
                     label: 'Exportar Excel',
                     icon: Icons.download_rounded,
                     height: 60,
                     state: _exporting
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _exporting ? null : _export,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: _openingRecords
                         ? 'Abriendo registros'
                         : 'Gestionar registros',
                     icon: Icons.manage_search_rounded,
                     height: 60,
                     state: _openingRecords
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _openingRecords ? null : _manageRecords,
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: _exitingFullscreen
                         ? 'Cambiando pantalla completa'
                         : _fullscreenActive
@@ -586,8 +586,8 @@ class _AdminScreenState extends State<AdminScreen> {
                         : Icons.fullscreen_rounded,
                     height: 60,
                     state: _exitingFullscreen
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _exitingFullscreen ? null : _toggleFullscreen,
                   ),
                 ),
@@ -597,7 +597,7 @@ class _AdminScreenState extends State<AdminScreen> {
             Row(
               children: [
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Probar sonido',
                     icon: Icons.volume_up_rounded,
                     height: 60,
@@ -606,15 +606,15 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: _checkingConnections
                         ? 'Revisando estados'
                         : 'Revisar estados',
                     icon: Icons.sync_rounded,
                     height: 60,
                     state: _checkingConnections
-                        ? GpaButtonState.loading
-                        : GpaButtonState.normal,
+                        ? KioskButtonState.loading
+                        : KioskButtonState.normal,
                     onPressed: _checkingConnections
                         ? null
                         : () => _reviewStatuses(),
@@ -622,7 +622,7 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: 'Volver al kiosco',
                     icon: Icons.arrow_back_rounded,
                     height: 60,
@@ -632,7 +632,7 @@ class _AdminScreenState extends State<AdminScreen> {
               ],
             ),
             const SizedBox(height: 10),
-            GpaDangerButton(
+            KioskDangerButton(
               label: _clearingRecords
                   ? 'Reiniciando registros'
                   : 'Reiniciar registros de prueba',
@@ -640,8 +640,8 @@ class _AdminScreenState extends State<AdminScreen> {
               height: 60,
               expand: true,
               state: _clearingRecords
-                  ? GpaButtonState.loading
-                  : GpaButtonState.normal,
+                  ? KioskButtonState.loading
+                  : KioskButtonState.normal,
               onPressed: _clearingRecords ? null : _requestRecordsReset,
             ),
           ],
@@ -681,12 +681,12 @@ class _KioskIdentityCard extends StatelessWidget {
             width: compact ? 44 : 48,
             height: compact ? 44 : 48,
             decoration: BoxDecoration(
-              color: AppColors.gpaCrimson.withValues(alpha: 0.09),
+              color: AppColors.brandPrimary.withValues(alpha: 0.09),
               borderRadius: BorderRadius.circular(compact ? 13 : 15),
             ),
             child: const Icon(
               Icons.badge_outlined,
-              color: AppColors.gpaCrimson,
+              color: AppColors.brandPrimary,
             ),
           ),
           const SizedBox(width: 12),
@@ -726,10 +726,10 @@ class _KioskIdentityCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 10),
-          GpaIconButton(
+          KioskIconButton(
             icon: Icons.edit_rounded,
             semanticLabel: 'Cambiar nombre del kiosco y evento',
-            state: saving ? GpaButtonState.loading : GpaButtonState.normal,
+            state: saving ? KioskButtonState.loading : KioskButtonState.normal,
             onPressed: saving ? null : onEdit,
           ),
         ],
@@ -924,18 +924,18 @@ class _KioskIdentityDialogState extends State<_KioskIdentityDialog> {
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final stacked = constraints.maxWidth < 430;
-                    final cancel = GpaSecondaryButton(
+                    final cancel = KioskSecondaryButton(
                       label: 'Cancelar',
                       height: 58,
                       onPressed: () => Navigator.of(context).pop(),
                     );
-                    final save = GpaPrimaryButton(
+                    final save = KioskPrimaryButton(
                       label: 'Guardar datos',
                       icon: Icons.save_outlined,
                       height: 58,
                       state: _canSave
-                          ? GpaButtonState.normal
-                          : GpaButtonState.disabled,
+                          ? KioskButtonState.normal
+                          : KioskButtonState.disabled,
                       onPressed: _canSave ? _save : null,
                     );
                     if (stacked) {
@@ -957,9 +957,9 @@ class _KioskIdentityDialogState extends State<_KioskIdentityDialog> {
                   },
                 ),
                 const SizedBox(height: 12),
-                GpaVirtualKeyboard(
+                KioskVirtualKeyboard(
                   visible: true,
-                  layout: GpaKeyboardLayout.text,
+                  layout: KioskKeyboardLayout.text,
                   onText: _insert,
                   onBackspace: _backspace,
                   onDone: _keyboardDone,
@@ -1042,7 +1042,7 @@ class _IdentityTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.gpaCrimson, width: 2),
+          borderSide: const BorderSide(color: AppColors.brandPrimary, width: 2),
         ),
       ),
     );
@@ -1216,7 +1216,7 @@ class _StorageStatusPill extends StatelessWidget {
       ),
       _StorageState.unavailable => (
         'Sin conexión',
-        AppColors.gpaCrimson,
+        AppColors.brandPrimary,
         Icons.error_outline_rounded,
       ),
     };
@@ -1300,12 +1300,12 @@ class _ResetConfirmationDialog extends StatelessWidget {
               width: 58,
               height: 58,
               decoration: BoxDecoration(
-                color: AppColors.gpaCrimson.withValues(alpha: 0.10),
+                color: AppColors.brandPrimary.withValues(alpha: 0.10),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.delete_forever_rounded,
-                color: AppColors.gpaCrimson,
+                color: AppColors.brandPrimary,
                 size: 31,
               ),
             ),
@@ -1325,7 +1325,7 @@ class _ResetConfirmationDialog extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: GpaSecondaryButton(
+                  child: KioskSecondaryButton(
                     label: cancelLabel,
                     height: 58,
                     onPressed: () => Navigator.of(context).pop(false),
@@ -1334,12 +1334,12 @@ class _ResetConfirmationDialog extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: finalStep
-                      ? GpaDangerButton(
+                      ? KioskDangerButton(
                           label: confirmLabel,
                           height: 58,
                           onPressed: () => Navigator.of(context).pop(true),
                         )
-                      : GpaPrimaryButton(
+                      : KioskPrimaryButton(
                           label: confirmLabel,
                           height: 58,
                           onPressed: () => Navigator.of(context).pop(true),
@@ -1359,7 +1359,7 @@ class _AdminMetric extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
-    this.accent = AppColors.gpaCrimson,
+    this.accent = AppColors.brandPrimary,
   });
 
   final String label;

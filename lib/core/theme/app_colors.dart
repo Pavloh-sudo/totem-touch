@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const gpaCrimson = Color(0xFFD92B32);
+  static const brandPrimary = Color(0xFF1F5FD0);
   static const brightCrimson = Color(0xFFFF5158);
   static const carbon = Color(0xFF1D2127);
   static const graphite = Color(0xFF515A64);

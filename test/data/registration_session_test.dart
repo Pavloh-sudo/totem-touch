@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/data/models/registration_session.dart';
+import 'package:kiosco_demo/data/models/registration_session.dart';
 
 void main() {
   test('recupera registros anteriores con una sola ruta de interés', () {

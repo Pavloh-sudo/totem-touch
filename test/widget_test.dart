@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/app/app.dart';
-import 'package:kiosco_gpa/core/animations/app_motion.dart';
-import 'package:kiosco_gpa/core/session/registration_session_controller.dart';
-import 'package:kiosco_gpa/shared/buttons/gpa_buttons.dart';
-import 'package:kiosco_gpa/shared/mascot/gp_mascot.dart';
+import 'package:kiosco_demo/app/app.dart';
+import 'package:kiosco_demo/core/animations/app_motion.dart';
+import 'package:kiosco_demo/core/session/registration_session_controller.dart';
+import 'package:kiosco_demo/shared/buttons/kiosk_buttons.dart';
+import 'package:kiosco_demo/shared/mascot/mascot.dart';
 
 void main() {
   Future<void> waitForPreload(WidgetTester tester) async {
@@ -20,12 +20,12 @@ void main() {
     fail('La precarga inicial no terminó.');
   }
 
-  testWidgets('muestra la bienvenida de GPA', (tester) async {
+  testWidgets('muestra la bienvenida de Empresa Demo', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1024, 768);
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const KioscoGpaApp());
+    await tester.pumpWidget(const KioscoApp());
     expect(find.byKey(const ValueKey('technical-splash')), findsOneWidget);
     await waitForPreload(tester);
     await tester.pump(const Duration(milliseconds: 500));
@@ -36,15 +36,18 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Quiero conocer más'), findsOneWidget);
-    expect(find.byType(GpMascot), findsOneWidget);
+    expect(find.byType(Mascot), findsOneWidget);
     expect(find.byKey(const ValueKey('technical-background')), findsOneWidget);
 
     final logo = find.byWidgetPredicate(
-      (widget) => widget is Image && widget.semanticLabel == 'GPA',
+      (widget) => widget is Image && widget.semanticLabel == 'Empresa Demo',
     );
     expect(tester.getSize(logo), const Size(180, 180));
-    expect(tester.widget<GpMascot>(find.byType(GpMascot)).size, 310);
-    expect(tester.getSize(find.byType(GpaPrimaryButton)), const Size(280, 68));
+    expect(tester.widget<Mascot>(find.byType(Mascot)).size, 310);
+    expect(
+      tester.getSize(find.byType(KioskPrimaryButton)),
+      const Size(280, 68),
+    );
   });
 
   testWidgets('solapa la salida de attract con la entrada del registro', (
@@ -54,7 +57,7 @@ void main() {
     tester.view.physicalSize = const Size(1024, 768);
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const KioscoGpaApp());
+    await tester.pumpWidget(const KioscoApp());
     await waitForPreload(tester);
     await tester.pump(const Duration(milliseconds: 1500));
     final sessionController = tester
@@ -102,10 +105,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1024, 768);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const KioscoGpaApp());
+    await tester.pumpWidget(const KioscoApp());
     await waitForPreload(tester);
 
-    final logo = find.bySemanticsLabel('GPA');
+    final logo = find.bySemanticsLabel('Empresa Demo');
     final gesture = await tester.startGesture(tester.getCenter(logo));
     await tester.pump(const Duration(seconds: 4, milliseconds: 999));
     expect(find.text('Acceso administrativo'), findsNothing);

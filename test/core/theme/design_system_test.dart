@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/core/theme/app_colors.dart';
-import 'package:kiosco_gpa/core/theme/app_surfaces.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/core/theme/app_typography.dart';
-import 'package:kiosco_gpa/core/theme/area_colors.dart';
+import 'package:kiosco_demo/core/theme/app_colors.dart';
+import 'package:kiosco_demo/core/theme/app_surfaces.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/core/theme/app_typography.dart';
+import 'package:kiosco_demo/core/theme/area_colors.dart';
 
 void main() {
-  group('sistema visual GPA', () {
+  group('sistema visual Empresa Demo', () {
     test('conserva la paleta principal aprobada', () {
-      expect(AppColors.gpaCrimson, const Color(0xFFD92B32));
+      expect(AppColors.brandPrimary, const Color(0xFF1F5FD0));
       expect(AppColors.brightCrimson, const Color(0xFFFF5158));
       expect(AppColors.carbon, const Color(0xFF1D2127));
       expect(AppColors.graphite, const Color(0xFF515A64));
@@ -43,7 +43,7 @@ void main() {
       expect(AppSurfaces.radius, 20);
       expect(normal.borderRadius, BorderRadius.circular(20));
       expect(normal.boxShadow?.single.blurRadius, 12);
-      expect((selected.border! as Border).top.color, AppColors.gpaCrimson);
+      expect((selected.border! as Border).top.color, AppColors.brandPrimary);
       expect(selected.boxShadow?.first.blurRadius, 18);
     });
   });

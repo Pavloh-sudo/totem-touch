@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kiosco_gpa/app/kiosk_shell.dart';
-import 'package:kiosco_gpa/core/session/registration_session_controller.dart';
-import 'package:kiosco_gpa/core/theme/app_theme.dart';
-import 'package:kiosco_gpa/data/export/gpa_excel_exporter.dart';
-import 'package:kiosco_gpa/data/local/memory_interest_submission_repository.dart';
-import 'package:kiosco_gpa/data/models/registration_session.dart';
-import 'package:kiosco_gpa/data/models/visitor_registration.dart';
-import 'package:kiosco_gpa/features/admin/presentation/admin_screen.dart';
-import 'package:kiosco_gpa/shared/keyboard/gpa_virtual_keyboard.dart';
+import 'package:kiosco_demo/app/kiosk_shell.dart';
+import 'package:kiosco_demo/core/session/registration_session_controller.dart';
+import 'package:kiosco_demo/core/theme/app_theme.dart';
+import 'package:kiosco_demo/data/export/kiosk_excel_exporter.dart';
+import 'package:kiosco_demo/data/local/memory_interest_submission_repository.dart';
+import 'package:kiosco_demo/data/models/registration_session.dart';
+import 'package:kiosco_demo/data/models/visitor_registration.dart';
+import 'package:kiosco_demo/features/admin/presentation/admin_screen.dart';
+import 'package:kiosco_demo/shared/keyboard/kiosk_virtual_keyboard.dart';
 
 void main() {
   testWidgets('exige dos confirmaciones antes de borrar registros locales', (
@@ -30,7 +30,7 @@ void main() {
           inactivityTimeout: null,
           child: AdminScreen(
             repository: repository,
-            exporter: const GpaExcelExporter(),
+            exporter: const KioskExcelExporter(),
             sessionController: sessionController,
             onBack: () {},
           ),
@@ -92,7 +92,7 @@ void main() {
           inactivityTimeout: null,
           child: AdminScreen(
             repository: repository,
-            exporter: const GpaExcelExporter(),
+            exporter: const KioskExcelExporter(),
             sessionController: sessionController,
             onBack: () {},
           ),
@@ -101,15 +101,15 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Kiosco: kiosco-gpa-01'), findsOneWidget);
-    expect(find.text('Evento: evento-gpa'), findsOneWidget);
+    expect(find.text('Kiosco: kiosco-01'), findsOneWidget);
+    expect(find.text('Evento: evento-demo'), findsOneWidget);
 
     await tester.tap(
       find.bySemanticsLabel('Cambiar nombre del kiosco y evento'),
     );
     await tester.pump();
     expect(find.text('Identificar este kiosco'), findsOneWidget);
-    expect(find.byType(GpaVirtualKeyboard), findsOneWidget);
+    expect(find.byType(KioskVirtualKeyboard), findsOneWidget);
     expect(find.text('123'), findsOneWidget);
 
     await tester.enterText(
@@ -161,7 +161,7 @@ void main() {
           inactivityTimeout: null,
           child: AdminScreen(
             repository: repository,
-            exporter: const GpaExcelExporter(),
+            exporter: const KioskExcelExporter(),
             sessionController: sessionController,
             onBack: () {},
           ),
@@ -180,12 +180,12 @@ void main() {
     expect(recordsScrollbar.controller!.hasClients, isTrue);
 
     await tester.tap(
-      find.byKey(const ValueKey('delete-record-GPA-20260828-PRUEBA')),
+      find.byKey(const ValueKey('delete-record-KIO-20260828-PRUEBA')),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('¿Estás seguro?'), findsOneWidget);
-    expect(find.byType(GpaVirtualKeyboard), findsNothing);
+    expect(find.byType(KioskVirtualKeyboard), findsNothing);
     expect(find.text('Sí, borrar registro'), findsOneWidget);
     expect(find.text('No, conservarlo'), findsOneWidget);
 
@@ -213,11 +213,11 @@ void main() {
 
 RegistrationSession _session() {
   return RegistrationSession(
-    sessionId: 'GPA-20260828-PRUEBA',
+    sessionId: 'KIO-20260828-PRUEBA',
     startedAt: DateTime(2026, 8, 28, 10),
     personType: VisitorProfile.professional,
     name: 'Registro de prueba',
-    company: 'GPA',
+    company: 'Empresa Demo',
     email: 'prueba1@correo.com',
     phone: '6141234567',
     wantsInformation: true,

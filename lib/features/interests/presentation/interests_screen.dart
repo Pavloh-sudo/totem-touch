@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/kiosk_shell.dart';
-import '../../../shared/feedback/gpa_progress_indicator.dart';
-import '../../../shared/mascot/gp_mascot.dart';
+import '../../../shared/feedback/kiosk_progress_indicator.dart';
+import '../../../shared/mascot/mascot.dart';
 import '../domain/interest_navigator.dart';
 import '../domain/interest_tree.dart';
 import 'interests_page.dart';
@@ -26,7 +26,7 @@ class InterestsScreen extends StatefulWidget {
 
 class _InterestsScreenState extends State<InterestsScreen> {
   late final InterestNavigator _navigator;
-  GpMascotState _mascotState = GpMascotState.idle;
+  MascotState _mascotState = MascotState.idle;
 
   @override
   void initState() {
@@ -34,7 +34,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
     _navigator = InterestNavigator(roots: InterestTree.roots);
   }
 
-  void _setMascotState(GpMascotState state) {
+  void _setMascotState(MascotState state) {
     if (_mascotState == state) return;
     setState(() => _mascotState = state);
   }
@@ -49,7 +49,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
           progressStage: _navigator.isAtRoot
               ? KioskProgressStage.interest
               : KioskProgressStage.detail,
-          headerCompanion: GpMascot(
+          headerCompanion: Mascot(
             key: const ValueKey('interests-header-mascot'),
             size: 76,
             mascotContext: _navigator.mascotOutfit.context,

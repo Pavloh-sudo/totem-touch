@@ -9,14 +9,14 @@ import '../data/repositories/syncing_interest_submission_repository.dart';
 import 'app_preloader.dart';
 import 'app_router.dart';
 
-class KioscoGpaApp extends StatefulWidget {
-  const KioscoGpaApp({super.key});
+class KioscoApp extends StatefulWidget {
+  const KioscoApp({super.key});
 
   @override
-  State<KioscoGpaApp> createState() => _KioscoGpaAppState();
+  State<KioscoApp> createState() => _KioscoAppState();
 }
 
-class _KioscoGpaAppState extends State<KioscoGpaApp> {
+class _KioscoAppState extends State<KioscoApp> {
   late final RegistrationSessionController _sessionController;
   late final SyncingInterestSubmissionRepository _interestRepository;
 
@@ -38,7 +38,7 @@ class _KioscoGpaAppState extends State<KioscoGpaApp> {
     return RegistrationSessionScope(
       controller: _sessionController,
       child: MaterialApp(
-        title: 'Kiosco GPA',
+        title: 'Kiosco interactivo',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.kiosk,
         initialRoute: AppRouter.attract,
